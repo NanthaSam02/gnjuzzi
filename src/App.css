@@ -1,0 +1,60 @@
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.cart-toast {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 300;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--bg-dark);
+  color: var(--text-inverse);
+  border: 1px solid rgba(226, 190, 118, 0.38);
+  border-radius: var(--radius-pill);
+  padding: 0.7rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: 0 16px 36px rgba(19, 34, 27, 0.25);
+}
+
+.cart-toast-icon {
+  color: #e2be76;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cart-toast-btn {
+  color: #e2be76;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-left: 0.65rem;
+  border-left: 1px solid rgba(251, 249, 245, 0.2);
+}
+
+.cart-toast-btn:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .cart-toast {
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 5.25rem;
+    justify-content: space-between;
+  }
+}

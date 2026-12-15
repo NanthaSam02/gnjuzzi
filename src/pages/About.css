@@ -1,0 +1,233 @@
+.about-page {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.about-eyebrow {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-gold-hover);
+}
+
+/* 1. Hero */
+.about-hero {
+  padding: 3.5rem 0 2.5rem;
+}
+
+.about-hero-top {
+  max-width: 820px;
+}
+
+.about-hero-title {
+  font-size: clamp(2.4rem, 4.6vw, 4rem);
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-top: 0.65rem;
+}
+
+.about-hero-media {
+  margin-top: 2.25rem;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 16 / 7.5;
+  max-height: 520px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.about-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 2. Company History */
+.about-history {
+  padding: 4.5rem 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.about-history-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 3rem;
+  align-items: center;
+}
+
+.about-history-copy h2 {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  line-height: 1.14;
+  margin-top: 0.5rem;
+  color: var(--text-primary);
+}
+
+.about-history-copy p {
+  margin-top: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  max-width: 52ch;
+}
+
+.about-history-media {
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3.4;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.about-history-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 3. Experience The Difference */
+.about-difference {
+  padding: 5rem 0;
+}
+
+.about-center-head {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.about-center-head h2 {
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  color: var(--text-primary);
+}
+
+.difference-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.difference-card {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.25s ease;
+}
+
+.difference-card:hover {
+  border-color: var(--accent-gold);
+}
+
+.difference-num {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold-hover);
+  margin-bottom: 0.6rem;
+}
+
+.difference-card h3 {
+  font-size: 1.45rem;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.difference-card p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+/* 4. Product Range Banner */
+.about-range-banner {
+  padding: 1rem 0 4.5rem;
+}
+
+.range-banner-box {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+}
+
+.range-banner-box img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.range-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(15, 36, 25, 0.88) 0%,
+    rgba(15, 36, 25, 0.65) 55%,
+    rgba(15, 36, 25, 0.35) 100%
+  );
+}
+
+.range-banner-content {
+  position: relative;
+  z-index: 2;
+  padding: 2.5rem;
+  max-width: 620px;
+  color: var(--text-inverse);
+}
+
+.range-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--accent-gold);
+}
+
+.range-banner-content h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+  line-height: 1.15;
+  color: var(--text-inverse);
+  margin-top: 0.55rem;
+}
+
+.range-cta-btn {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--accent-gold);
+  color: #141815;
+  padding: 0.85rem 1.5rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.range-cta-btn:hover {
+  background: #cfa257;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 900px) {
+  .about-history-grid,
+  .difference-grid {
+    grid-template-columns: 1fr;
+  }
+  .about-hero-media {
+    aspect-ratio: 16 / 10;
+  }
+  .range-banner-content {
+    padding: 1.75rem;
+  }
+}

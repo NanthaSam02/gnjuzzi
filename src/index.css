@@ -1,0 +1,125 @@
+:root {
+  /* Surfaces */
+  --bg-primary: #fbf9f5;       /* Soft Warm Alabaster - easy on eyes */
+  --bg-secondary: #f3ede2;     /* Warm Sand Card/Section surface */
+  --bg-dark: #13221b;          /* Deep Botanical Forest */
+
+  /* Typography Colors - High Contrast */
+  --text-primary: #181a18;     /* Charcoal Ink (14:1 contrast on alabaster) */
+  --text-secondary: #575852;   /* Muted Olive-Slate for descriptions */
+  --text-inverse: #fbf9f5;
+
+  /* Brand Accents */
+  --accent-gold: #b88c46;      /* Refined Champagne Bronze */
+  --accent-gold-hover: #9e7432;
+  --border-subtle: rgba(24, 26, 24, 0.1);
+
+  /* Fonts */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, sans-serif;
+
+  /* Spacing & Radius */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 12px 32px rgba(19, 34, 27, 0.06);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+.container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 3.5rem;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: var(--bg-dark);
+  color: var(--text-inverse);
+  padding: 0.95rem 1.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.btn-primary:hover {
+  background: #1d3529;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(24, 26, 24, 0.22);
+  color: var(--text-primary);
+  padding: 0.95rem 1.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1.25rem;
+  }
+}
+
+.section-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(184, 140, 70, 0.35) 50%,
+    transparent 100%
+  );
+}

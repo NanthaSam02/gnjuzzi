@@ -1,0 +1,120 @@
+.custom-inquiry-section {
+  padding: 1.5rem 0 4.5rem;
+}
+
+.custom-inquiry-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: 2.5rem;
+  align-items: center;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(184, 140, 70, 0.32);
+  border-radius: 24px;
+  padding: 3rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.inquiry-title {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  color: var(--text-primary);
+  margin-top: 0.45rem;
+  max-width: 24ch;
+}
+
+.inquiry-desc {
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  margin-top: 0.85rem;
+  max-width: 54ch;
+}
+
+.inquiry-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.inquiry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid rgba(19, 34, 27, 0.12);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.inquiry-pill svg {
+  color: var(--accent-gold-hover);
+}
+
+.inquiry-right {
+  background: var(--bg-dark);
+  color: var(--text-inverse);
+  border-radius: 18px;
+  padding: 2rem;
+  border: 1px solid rgba(226, 190, 118, 0.22);
+}
+
+.inquiry-atelier-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #e2be76;
+}
+
+.inquiry-atelier-note {
+  margin-top: 0.75rem;
+  font-size: 0.92rem;
+  color: rgba(251, 249, 245, 0.82);
+  line-height: 1.6;
+}
+
+.inquiry-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.inquiry-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background: #e2be76;
+  color: #13221b;
+  padding: 0.9rem 1.55rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.inquiry-wa-btn:hover {
+  background: #ebd09c;
+  transform: translateY(-1px);
+}
+
+.inquiry-phone {
+  font-size: 0.82rem;
+  color: rgba(251, 249, 245, 0.72);
+}
+
+@media (max-width: 900px) {
+  .custom-inquiry-card {
+    grid-template-columns: 1fr;
+    padding: 1.75rem;
+    gap: 1.75rem;
+  }
+
+  .inquiry-right {
+    padding: 1.5rem;
+  }
+}

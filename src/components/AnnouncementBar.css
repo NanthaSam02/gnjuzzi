@@ -1,0 +1,53 @@
+.announcement-bar {
+  background: var(--bg-dark);
+  color: #e2be76;
+  border-bottom: 1px solid rgba(226, 190, 118, 0.18);
+  font-size: 0.76rem;
+  letter-spacing: 0.07em;
+  font-weight: 500;
+}
+
+.announcement-inner {
+  min-height: 36px;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  text-align: center;
+}
+
+.announcement-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.announcement-sep {
+  opacity: 0.55;
+}
+
+.announcement-link {
+  color: #e2be76;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(226, 190, 118, 0.45);
+  transition: opacity 0.2s ease;
+}
+
+.announcement-link:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 768px) {
+  .announcement-bar {
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+
+  .announcement-sep {
+    display: none;
+  }
+}

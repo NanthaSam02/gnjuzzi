@@ -1,0 +1,366 @@
+{
+  "brand": {
+    "name": "GN JUZZI",
+    "subName": "PERFUMERIES",
+    "whatsapp": "6582146439",
+    "phone": "+65 8214 6439",
+    "email": "hello@gnjuzzi.com.sg",
+    "address": "1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638",
+    "currency": "SGD"
+  },
+  "hero": {
+    "badge": "GN JUZZI PERFUMERIES • SINGAPORE",
+    "headline": "Craft a Scent That Speaks Before You Do",
+    "subtext": "Explore small-batch artisanal perfumes, heritage blends, and personalised scent experiences crafted with care.",
+    "primaryBtn": { "label": "Explore Collection", "to": "/shop" },
+    "secondaryBtn": { "label": "About Our Craft", "to": "/about" },
+    "heroImage": "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1200&q=80"
+  },
+  "steps": [
+    {
+      "step": "01",
+      "title": "Take Personality Quiz",
+      "desc": "Answer a few quick questions about your mood, style, and favourite aroma families."
+    },
+    {
+      "step": "02",
+      "title": "Choose Your Products",
+      "desc": "Pick from signature perfumes, diffusers, or heritage blends that match your vibe."
+    },
+    {
+      "step": "03",
+      "title": "Personalised Your Products",
+      "desc": "Select bottle sizes, scent notes, and custom preferences before placing your order."
+    }
+  ],
+  "signatureScent": {
+    "name": "GN Jasmine",
+    "tagline": "Signature Floral & Musk Blend",
+    "badges": ["Long lasting perfume", "Sweet nature scent"],
+    "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80",
+    "notes": {
+      "top": "Jasmine Fruity Accord & Ylang Green Leaves",
+      "middle": "White Flowers, Orange Blossom & Honey",
+      "base": "Peach & White Musk"
+    }
+  },
+  "juraCollection": [
+    {
+      "id": "arab-street",
+      "city": "Arab Street",
+      "title": "JURA — Arab Street",
+      "subtitle": "Warm oud, spiced amber & timeless heritage depth",
+      "notes": ["Oud", "Amber", "Cardamom"],
+      "price": 88,
+      "ml": "50ml",
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "little-india",
+      "city": "Little India",
+      "title": "JURA — Little India",
+      "subtitle": "Vibrant jasmine, marigold warmth & golden spice",
+      "notes": ["Jasmine", "Saffron", "Sandalwood"],
+      "price": 88,
+      "ml": "50ml",
+      "image": "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "china-town",
+      "city": "China Town",
+      "title": "JURA — China Town",
+      "subtitle": "Crisp tea leaf, smooth cedarwood & quiet elegance",
+      "notes": ["White Tea", "Cedar", "Musk"],
+      "price": 88,
+      "ml": "50ml",
+      "image": "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "marina-bay",
+      "city": "Marina Bay",
+      "title": "JURA — Marina Bay",
+      "subtitle": "Fresh bergamot, clean citrus breeze & modern mineral wood",
+      "notes": ["Bergamot", "Neroli", "Vetiver"],
+      "price": 88,
+      "ml": "50ml",
+      "image": "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "products": [
+    {
+      "id": "gn-01",
+      "name": "Velvet Oud & Saffron",
+      "category": "Perfumes",
+      "tag": "Bestseller",
+      "notes": ["Saffron", "Damask Rose", "Smoky Oud"],
+      "description": "Warm, long-lasting evening scent with rich floral and woody depth.",
+      "sizes": [
+        { "ml": "30ml", "price": 58 },
+        { "ml": "50ml", "price": 88 },
+        { "ml": "100ml", "price": 135 }
+      ],
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-02",
+      "name": "Botanical Neroli Mist",
+      "category": "Perfumes",
+      "tag": "Fresh",
+      "notes": ["Bergamot", "Neroli Blossom", "White Musk"],
+      "description": "Crisp citrus-floral everyday fragrance with a clean finish.",
+      "sizes": [
+        { "ml": "30ml", "price": 52 },
+        { "ml": "50ml", "price": 79 },
+        { "ml": "100ml", "price": 120 }
+      ],
+      "image": "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-03",
+      "name": "Sandalwood & Fig Diffuser",
+      "category": "Diffuser",
+      "tag": "Home",
+      "notes": ["Wild Fig", "Cardamom", "Sandalwood"],
+      "description": "Slow-release home diffuser oil crafted for calm, welcoming spaces.",
+      "sizes": [
+        { "ml": "150ml", "price": 64 },
+        { "ml": "250ml", "price": 92 }
+      ],
+      "image": "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-04",
+      "name": "GN Jasmine Eau de Parfum",
+      "category": "Perfumes",
+      "tag": "Signature",
+      "notes": ["Jasmine", "Orange Blossom", "White Musk"],
+      "description": "Sweet nature-inspired floral perfume with soft honeyed warmth.",
+      "sizes": [
+        { "ml": "10ML", "price": 28 },
+        { "ml": "50ML", "price": 88 }
+      ],
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-05",
+      "name": "JURA — Arab Street",
+      "category": "Perfumes",
+      "tag": "Heritage",
+      "notes": ["Oud", "Amber", "Cardamom"],
+      "description": "Warm oud, spiced amber, and timeless heritage depth.",
+      "sizes": [
+        { "ml": "10ML", "price": 29 },
+        { "ml": "50ML", "price": 88 }
+      ],
+      "image": "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-06",
+      "name": "JURA — Little India",
+      "category": "Perfumes",
+      "tag": "Heritage",
+      "notes": ["Jasmine", "Saffron", "Sandalwood"],
+      "description": "Vibrant jasmine, marigold warmth, and golden spice.",
+      "sizes": [
+        { "ml": "10ML", "price": 29 },
+        { "ml": "50ML", "price": 88 }
+      ],
+      "image": "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-07",
+      "name": "JURA — China Town",
+      "category": "Perfumes",
+      "tag": "Heritage",
+      "notes": ["White Tea", "Cedar", "Musk"],
+      "description": "Crisp tea leaf, smooth cedarwood, and quiet elegance.",
+      "sizes": [
+        { "ml": "10ML", "price": 29 },
+        { "ml": "50ML", "price": 88 }
+      ],
+      "image": "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-08",
+      "name": "JURA — Marina Bay",
+      "category": "Perfumes",
+      "tag": "Heritage",
+      "notes": ["Bergamot", "Neroli", "Vetiver"],
+      "description": "Fresh bergamot, clean citrus breeze, and modern mineral wood.",
+      "sizes": [
+        { "ml": "10ML", "price": 29 },
+        { "ml": "50ML", "price": 88 }
+      ],
+      "image": "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-09",
+      "name": "Rosewood & Ambergris",
+      "category": "Perfumes",
+      "tag": "Niche",
+      "notes": ["Rosewood", "Ambergris", "Pink Pepper"],
+      "description": "Velvety resinous woods balanced with bright spiced rosewood.",
+      "sizes": [
+        { "ml": "10ML", "price": 32 },
+        { "ml": "50ML", "price": 96 }
+      ],
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-10",
+      "name": "White Tea & Vetiver",
+      "category": "Perfumes",
+      "tag": "Fresh",
+      "notes": ["White Tea", "Haitian Vetiver", "Iris"],
+      "description": "Airy botanical tea infusion grounded in dry earthy vetiver.",
+      "sizes": [
+        { "ml": "10ML", "price": 26 },
+        { "ml": "50ML", "price": 78 }
+      ],
+      "image": "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-11",
+      "name": "Cedarwood Noir Extrait",
+      "category": "Perfumes",
+      "tag": "Evening",
+      "notes": ["Atlas Cedar", "Black Cardamom", "Labdanum"],
+      "description": "Rich nocturnal wood extrait with smoky spiced resin.",
+      "sizes": [
+        { "ml": "10ML", "price": 34 },
+        { "ml": "50ML", "price": 105 }
+      ],
+      "image": "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-12",
+      "name": "Ylang & Honeyed Fig",
+      "category": "Perfumes",
+      "tag": "Floral",
+      "notes": ["Ylang Ylang", "Green Fig", "Tonka Bean"],
+      "description": "Sunlit tropical ylang softened with ripe fig and creamy tonka.",
+      "sizes": [
+        { "ml": "10ML", "price": 27 },
+        { "ml": "50ML", "price": 82 }
+      ],
+      "image": "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-13",
+      "name": "Spiced Mandarin Reserve",
+      "category": "Perfumes",
+      "tag": "Citrus",
+      "notes": ["Mandarin Peel", "Clove Bud", "Cashmere Wood"],
+      "description": "Zesty citrus zest layered over warm aromatic spice and cashmere.",
+      "sizes": [
+        { "ml": "10ML", "price": 25 },
+        { "ml": "50ML", "price": 76 }
+      ],
+      "image": "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-14",
+      "name": "Damask Rose & Patchouli",
+      "category": "Perfumes",
+      "tag": "Classic",
+      "notes": ["Damask Rose", "Patchouli", "Benzoin"],
+      "description": "Opulent Turkish rose petals anchored by aged earthy patchouli.",
+      "sizes": [
+        { "ml": "10ML", "price": 31 },
+        { "ml": "50ML", "price": 94 }
+      ],
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-15",
+      "name": "Santal & Smoked Vanilla",
+      "category": "Perfumes",
+      "tag": "Warm",
+      "notes": ["Mysore Sandalwood", "Smoked Vanilla", "Nutmeg"],
+      "description": "Creamy sandalwood heart wrapped in dry spiced vanilla bean.",
+      "sizes": [
+        { "ml": "10ML", "price": 30 },
+        { "ml": "50ML", "price": 90 }
+      ],
+      "image": "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-16",
+      "name": "Black Tea & Osmanthus",
+      "category": "Perfumes",
+      "tag": "Tea",
+      "notes": ["Roasted Black Tea", "Osmanthus", "Cedar"],
+      "description": "Apricot-soft osmanthus blossom steeped over smoky roasted tea.",
+      "sizes": [
+        { "ml": "10ML", "price": 28 },
+        { "ml": "50ML", "price": 86 }
+      ],
+      "image": "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-17",
+      "name": "Cardamom & Wild Iris",
+      "category": "Perfumes",
+      "tag": "Powdery",
+      "notes": ["Green Cardamom", "Wild Iris", "Ambrette"],
+      "description": "Cool powdery iris elevated by crisp green cardamom pods.",
+      "sizes": [
+        { "ml": "10ML", "price": 33 },
+        { "ml": "50ML", "price": 98 }
+      ],
+      "image": "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-18",
+      "name": "Oud Wood & Incense",
+      "category": "Perfumes",
+      "tag": "Reserve",
+      "notes": ["Agarwood", "Frankincense", "Myrrh"],
+      "description": "Sacred resinous incense blended with aged dark agarwood.",
+      "sizes": [
+        { "ml": "10ML", "price": 36 },
+        { "ml": "50ML", "price": 112 }
+      ],
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": "gn-19",
+      "name": "Monsoon Rain & Moss",
+      "category": "Perfumes",
+      "tag": "Aquatic",
+      "notes": ["Rain Accord", "Oakmoss", "Hinoki"],
+      "description": "Clean petrichor and damp tropical greenery after an afternoon storm.",
+      "sizes": [
+        { "ml": "10ML", "price": 27 },
+        { "ml": "50ML", "price": 84 }
+      ],
+      "image": "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "workshops": [
+    {
+      "id": "ws-01",
+      "title": "Bespoke Perfume Blending",
+      "duration": "90 mins",
+      "price": 118,
+      "summary": "Discover top, heart, and base accords with our perfumer and compose your own signature Eau de Parfum.",
+      "includes": "50ml custom bottle, scent profiling worksheet & fragrance notes guide"
+    },
+    {
+      "id": "ws-02",
+      "title": "Botanical Reed Diffuser Craft",
+      "duration": "60 mins",
+      "price": 88,
+      "summary": "Formulate an alcohol-free botanical home diffuser tuned to calm living spaces and tropical humidity.",
+      "includes": "150ml frosted glass vessel, natural rattan reeds & essential oil blend"
+    },
+    {
+      "id": "ws-03",
+      "title": "Private Group & Couple Atelier",
+      "duration": "2 hours",
+      "price": 210,
+      "summary": "An intimate guided fragrance session for pairs or small groups at our Song Lin Building studio.",
+      "includes": "Two 50ml personalised bottles, custom labels & artisanal tea pairing"
+    }
+  ]
+}

@@ -1,0 +1,437 @@
+export const DB_KEY = "gn_juzzi_fullstack_db_v1";
+
+export function createInitialDb() {
+  return {
+    auth: {
+      isAuthenticated: false,
+      currentUser: null,
+    },
+    users: [
+      {
+        id: "usr-demo-01",
+        name: "Alya Rahman",
+        gender: "Female",
+        email: "alya@gnjuzzi.com.sg",
+        password: "demo",
+        phone: "+65 8214 6439",
+        avatar: "",
+        scentPreference: "Floral & Musk",
+        createdAt: "2026-01-15T09:00:00.000Z",
+      },
+    ],
+    addresses: [
+      {
+        id: "addr-bill-01",
+        userId: "usr-demo-01",
+        type: "billing",
+        label: "Primary Billing",
+        recipient: "Alya Rahman",
+        phone: "+65 8214 6439",
+        street: "1 Syed Alwi Rd, #05-01 Song Lin Building",
+        postal: "Singapore 207638",
+        isDefault: true,
+      },
+      {
+        id: "addr-ship-01",
+        userId: "usr-demo-01",
+        type: "shipping",
+        label: "Flagship Studio Pickup",
+        recipient: "Alya Rahman",
+        phone: "+65 8214 6439",
+        street: "1 Syed Alwi Rd, #05-01 Song Lin Building",
+        postal: "Singapore 207638",
+        isDefault: true,
+      },
+    ],
+    cart: [],
+    wishlist: ["gn-01", "gn-04"],
+    orders: [
+      {
+        id: "GNJ-2026-0108",
+        date: "2026-12-10T14:30:00.000Z",
+        status: "Pending Payment",
+        currency: "SGD",
+        total: 88,
+        items: [
+          {
+            id: "gn-01-50ml",
+            productId: "gn-01",
+            name: "Velvet Oud & Saffron",
+            ml: "50ml",
+            price: 88,
+            qty: 1,
+            image:
+              "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
+          },
+        ],
+      },
+      {
+        id: "GNJ-2026-0104",
+        date: "2026-11-28T11:20:00.000Z",
+        status: "Delivered",
+        currency: "SGD",
+        total: 116,
+        items: [
+          {
+            id: "gn-04-50ML",
+            productId: "gn-04",
+            name: "GN Jasmine Eau de Parfum",
+            ml: "50ML",
+            price: 88,
+            qty: 1,
+            image:
+              "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
+          },
+          {
+            id: "gn-04-10ML",
+            productId: "gn-04",
+            name: "GN Jasmine Eau de Parfum",
+            ml: "10ML",
+            price: 28,
+            qty: 1,
+            image:
+              "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
+          },
+        ],
+      },
+    ],
+    rewards: {
+      points: 150,
+      tier: "Botanical Atelier Member",
+      history: [
+        {
+          id: "rw-01",
+          label: "Welcome Atelier Bonus",
+          points: 150,
+          date: "2026-11-28T11:20:00.000Z",
+        },
+      ],
+    },
+    enquiries: [],
+  };
+}
+
+function normalizeDb(parsed) {
+  const base = createInitialDb();
+  if (!parsed || typeof parsed !== "object") return base;
+
+  const rawAddresses = Array.isArray(parsed.addresses)
+    ? parsed.addresses.map((addr) => ({
+        ...addr,
+        type: addr.type === "billing" ? "billing" : "shipping",
+      }))
+    : base.addresses;
+
+  return {
+    auth: {
+      isAuthenticated: Boolean(parsed.auth?.isAuthenticated && parsed.auth?.currentUser),
+      currentUser: parsed.auth?.currentUser || null,
+    },
+    users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users,
+    addresses: rawAddresses,
+    cart: Array.isArray(parsed.cart) ? parsed.cart : base.cart,
+    wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : base.wishlist,
+    orders: Array.isArray(parsed.orders) ? parsed.orders : base.orders,
+    rewards: {
+      points:
+        typeof parsed.rewards?.points === "number"
+          ? parsed.rewards.points
+          : base.rewards.points,
+      tier: parsed.rewards?.tier || base.rewards.tier,
+      history: Array.isArray(parsed.rewards?.history)
+        ? parsed.rewards.history
+        : base.rewards.history,
+    },
+    enquiries: Array.isArray(parsed.enquiries) ? parsed.enquiries : base.enquiries,
+  };
+}
+
+export function loadDb() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (!raw) {
+      const initial = createInitialDb();
+      localStorage.setItem(DB_KEY, JSON.stringify(initial));
+      return initial;
+    }
+    return normalizeDb(JSON.parse(raw));
+  } catch {
+    return createInitialDb();
+  }
+}
+
+export function saveDb(nextDb) {
+  const normalized = normalizeDb(nextDb);
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(normalized));
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+  return normalized;
+}
+
+export function updateDb(updater) {
+  const current = loadDb();
+  const next = typeof updater === "function" ? updater(current) : { ...current, ...updater };
+  return saveDb(next);
+}
+
+function sanitizeUser(user) {
+  if (!user) return null;
+  const { password: _password, ...safe } = user;
+  return safe;
+}
+
+export function loginUser({ email, password, name, phone, gender = "Female", mode = "signin" }) {
+  const cleanEmail = (email || "").trim().toLowerCase();
+  if (!cleanEmail) {
+    return { ok: false, error: "Please enter a valid email address." };
+  }
+
+  const db = loadDb();
+  const existing = db.users.find(
+    (u) => (u.email || "").toLowerCase() === cleanEmail
+  );
+
+  if (mode === "register") {
+    if (existing) {
+      return {
+        ok: false,
+        error: "An account with this email already exists. Please sign in.",
+      };
+    }
+
+    const cleanName =
+      (name || "").trim() ||
+      cleanEmail
+        .split("@")[0]
+        .replace(/[._-]+/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+    const newUser = {
+      id: `usr-${Date.now()}`,
+      name: cleanName,
+      gender,
+      email: cleanEmail,
+      password: password || "demo",
+      phone: (phone || "").trim() || "+65 8214 6439",
+      avatar: "",
+      scentPreference: "Floral & Musk",
+      createdAt: new Date().toISOString(),
+    };
+
+    const nextShipping = {
+      id: `addr-ship-${Date.now()}`,
+      userId: newUser.id,
+      type: "shipping",
+      label: "Primary Shipping",
+      recipient: cleanName,
+      phone: newUser.phone,
+      street: "1 Syed Alwi Rd, #05-01 Song Lin Building",
+      postal: "Singapore 207638",
+      isDefault: true,
+    };
+
+    const nextBilling = {
+      id: `addr-bill-${Date.now()}`,
+      userId: newUser.id,
+      type: "billing",
+      label: "Primary Billing",
+      recipient: cleanName,
+      phone: newUser.phone,
+      street: "1 Syed Alwi Rd, #05-01 Song Lin Building",
+      postal: "Singapore 207638",
+      isDefault: true,
+    };
+
+    const safeUser = sanitizeUser(newUser);
+    const nextDb = saveDb({
+      ...db,
+      users: [...db.users, newUser],
+      addresses: [...db.addresses, nextBilling, nextShipping],
+      auth: {
+        isAuthenticated: true,
+        currentUser: safeUser,
+      },
+    });
+
+    return { ok: true, db: nextDb, user: safeUser };
+  }
+
+  // Sign In flow
+  if (existing) {
+    if (existing.password && password && existing.password !== password) {
+      return { ok: false, error: "Incorrect password for this account." };
+    }
+    const safeUser = sanitizeUser(existing);
+    const nextDb = saveDb({
+      ...db,
+      auth: {
+        isAuthenticated: true,
+        currentUser: safeUser,
+      },
+    });
+    return { ok: true, db: nextDb, user: safeUser };
+  }
+
+  // Convenience demo fallback for unregistered email on Sign In
+  const derivedName = cleanEmail
+    .split("@")[0]
+    .replace(/[._-]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+  const guestMember = {
+    id: `usr-${Date.now()}`,
+    name: derivedName || "Atelier Guest",
+    gender: "Female",
+    email: cleanEmail,
+    password: password || "demo",
+    phone: "+65 8214 6439",
+    avatar: "",
+    scentPreference: "Floral & Musk",
+    createdAt: new Date().toISOString(),
+  };
+
+  const safeUser = sanitizeUser(guestMember);
+  const nextDb = saveDb({
+    ...db,
+    users: [...db.users, guestMember],
+    auth: {
+      isAuthenticated: true,
+      currentUser: safeUser,
+    },
+  });
+
+  return { ok: true, db: nextDb, user: safeUser };
+}
+
+export function changeUserPasswordInDb({ currentPassword, newPassword }) {
+  const db = loadDb();
+  const active = db.auth?.currentUser;
+  if (!active) {
+    return { ok: false, error: "No active session found." };
+  }
+
+  const userRecord = db.users.find(
+    (u) => u.id === active.id || u.email === active.email
+  );
+  if (!userRecord) {
+    return { ok: false, error: "User record not found." };
+  }
+
+  if (userRecord.password !== currentPassword) {
+    return { ok: false, error: "Current password is incorrect." };
+  }
+
+  const nextDb = saveDb({
+    ...db,
+    users: db.users.map((u) =>
+      u.id === userRecord.id ? { ...u, password: newPassword } : u
+    ),
+  });
+
+  return { ok: true, db: nextDb };
+}
+
+export function logoutUser() {
+  return updateDb((db) => ({
+    ...db,
+    auth: {
+      isAuthenticated: false,
+      currentUser: null,
+    },
+  }));
+}
+
+export function resetDemoDb() {
+  return saveDb(createInitialDb());
+}
+
+export function toggleWishlistInDb(productId) {
+  return updateDb((db) => {
+    const exists = db.wishlist.includes(productId);
+    const wishlist = exists
+      ? db.wishlist.filter((id) => id !== productId)
+      : [...db.wishlist, productId];
+    return { ...db, wishlist };
+  });
+}
+
+export function placeOrderInDb({ currency = "SGD", channel = "Studio Order" } = {}) {
+  return updateDb((db) => {
+    if (!db.cart.length) return db;
+    const total = db.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const earnedPoints = Math.max(10, Math.round(total));
+    const orderId = `GNJ-${new Date().getFullYear()}-${String(
+      Math.floor(1000 + Math.random() * 9000)
+    )}`;
+
+    const newOrder = {
+      id: orderId,
+      date: new Date().toISOString(),
+      status: channel === "WhatsApp" ? "Sent via WhatsApp" : "Pending Payment",
+      currency,
+      total,
+      items: db.cart.map((item) => ({ ...item })),
+    };
+
+    const nextPoints = (db.rewards?.points || 0) + earnedPoints;
+    const nextTier =
+      nextPoints >= 600
+        ? "Reserve Atelier Patron"
+        : nextPoints >= 300
+        ? "Signature Member"
+        : "Botanical Atelier Member";
+
+    return {
+      ...db,
+      cart: [],
+      orders: [newOrder, ...db.orders],
+      rewards: {
+        points: nextPoints,
+        tier: nextTier,
+        history: [
+          {
+            id: `rw-${Date.now()}`,
+            label: `Order ${orderId}`,
+            points: earnedPoints,
+            date: newOrder.date,
+          },
+          ...(db.rewards?.history || []),
+        ],
+      },
+    };
+  });
+}
+
+export function payOrderInDb(orderId) {
+  return updateDb((db) => ({
+    ...db,
+    orders: db.orders.map((order) =>
+      order.id === orderId ? { ...order, status: "Paid" } : order
+    ),
+  }));
+}
+
+export function cancelOrderInDb(orderId) {
+  return updateDb((db) => ({
+    ...db,
+    orders: db.orders.map((order) =>
+      order.id === orderId ? { ...order, status: "Cancelled" } : order
+    ),
+  }));
+}
+
+export function recordEnquiryInDb(enquiry) {
+  return updateDb((db) => ({
+    ...db,
+    enquiries: [
+      {
+        id: `enq-${Date.now()}`,
+        ...enquiry,
+        createdAt: new Date().toISOString(),
+      },
+      ...db.enquiries,
+    ],
+  }));
+}

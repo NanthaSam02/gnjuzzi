@@ -1,0 +1,157 @@
+.jura-section {
+  padding: 5rem 0;
+  background: var(--bg-dark);
+  color: var(--text-inverse);
+}
+
+.jura-section .section-title {
+  color: var(--text-inverse);
+}
+
+.jura-section .eyebrow {
+  color: var(--accent-gold);
+}
+
+.jura-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.jura-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.jura-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(251, 249, 245, 0.78);
+  border: 1px solid rgba(251, 249, 245, 0.18);
+  transition: all 0.25s ease;
+}
+
+.jura-tab:hover {
+  border-color: var(--accent-gold);
+  color: var(--text-inverse);
+}
+
+.jura-tab.active {
+  background: var(--accent-gold);
+  color: #141815;
+  border-color: var(--accent-gold);
+  font-weight: 600;
+}
+
+.jura-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 3rem;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(251, 249, 245, 0.12);
+  border-radius: 24px;
+  padding: 2rem;
+}
+
+.jura-visual {
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3.8;
+}
+
+.jura-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.jura-location-tag {
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.jura-title {
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  color: var(--text-inverse);
+  margin-top: 0.45rem;
+}
+
+.jura-subtitle {
+  color: rgba(251, 249, 245, 0.78);
+  font-size: 1rem;
+  margin-top: 0.75rem;
+  max-width: 50ch;
+}
+
+.jura-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.35rem;
+}
+
+.jura-note-badge {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: rgba(184, 140, 70, 0.16);
+  color: #ebd09c;
+  border: 1px solid rgba(184, 140, 70, 0.35);
+}
+
+.jura-footer-row {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(251, 249, 245, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.jura-price-box {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.jura-ml {
+  font-size: 0.88rem;
+  color: rgba(251, 249, 245, 0.7);
+}
+
+.jura-price {
+  font-size: 1.45rem;
+  color: var(--text-inverse);
+}
+
+.jura-section .btn-primary {
+  background: var(--accent-gold);
+  color: #141815;
+}
+
+.jura-section .btn-primary:hover {
+  background: #cfa257;
+}
+
+@media (max-width: 900px) {
+  .jura-stage {
+    grid-template-columns: 1fr;
+    padding: 1.35rem;
+    gap: 1.75rem;
+  }
+}
