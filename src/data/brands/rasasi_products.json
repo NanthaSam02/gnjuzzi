@@ -1,0 +1,36 @@
+[
+  {
+    "id": "rasasi-001",
+    "sku": "RASASI20260001",
+    "name": "Rasasi Blue For Men “Blue Men” Body Sray",
+    "baseName": "Rasasi Blue For Men “Blue Men” Body Sray",
+    "variation": "",
+    "brand": "Rasasi",
+    "category": "perfumes",
+    "scentFamily": "Aromatic, Spicy, Fresh, Citrus, Woody, Musky.",
+    "description": "Enjoy the refreshing and masculine fragrance of Rasasi Blue For Men Body Spray. A refreshing blend of mint and mandarin with aromatic spices. Elegant floral touches combine with warm woody, amber and musky notes. Perfect for everyday use and special occasions. Helps you feel fresh and confident throughout the day. Convenient spray application for easy use. Ideal for office wear, casual outings and gatherings. A great choice for men who enjoy fresh and energetic fragrances.",
+    "price": 4.0,
+    "currency": "SGD",
+    "ml": "200ML",
+    "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/rasasi_blue_for_men_blue_men_body_sray.jpg",
+    "slug": "rasasi-blue-for-men-blue-men-body-sray-1",
+    "inStock": true
+  },
+  {
+    "id": "rasasi-002",
+    "sku": "RASASI20260002",
+    "name": "Rasasi Blue For Women “Blue Lady” Body Spray",
+    "baseName": "Rasasi Blue For Women “Blue Lady” Body Spray",
+    "variation": "",
+    "brand": "Rasasi",
+    "category": "perfumes",
+    "scentFamily": "Floral, Fruity, Woody, Musky, Powdery.",
+    "description": "Discover the elegant and feminine fragrance of Rasasi Blue Lady Body Spray. A beautiful blend of fresh floral and fruity notes. Delicate jasmine and tuberose create a charming floral touch, while peach and plum add sweetness. Warm vanilla, amber, musk and sandalwood provide a smooth finish. Perfect for everyday wear and special occasions. Enjoy a pleasant and refreshing fragrance experience. Convenient spray application for daily use. A lovely choice for women who appreciate elegant fragrances.",
+    "price": 4.0,
+    "currency": "SGD",
+    "ml": "",
+    "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/rasasi_blue_for_women_blue_lady_body_spray.jpg",
+    "slug": "rasasi-blue-for-women-blue-lady-body-spray-2",
+    "inStock": true
+  }
+]

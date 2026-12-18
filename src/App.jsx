@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { fetchCatalog } from "./services/catalogService";
 import {
+  DEFAULT_CATALOG,
   cancelOrderInDb,
   changeUserPasswordInDb,
   loadDb,
@@ -50,8 +51,10 @@ function ScrollToTop() {
 }
 
 export default function App() {
-  const [catalog, setCatalog] = useState(null);
   const [db, setDb] = useState(loadDb);
+  const [fetchedCatalog, setFetchedCatalog] = useState(
+    () => loadDb().catalog || DEFAULT_CATALOG
+  );
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -60,8 +63,21 @@ export default function App() {
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
-    fetchCatalog().then(setCatalog);
+    let active = true;
+    fetchCatalog().then((freshCatalog) => {
+      if (!active) return;
+      setFetchedCatalog(freshCatalog || DEFAULT_CATALOG);
+      setDb(loadDb());
+    });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const catalog =
+    fetchedCatalog?.catalogVersion === DEFAULT_CATALOG.catalogVersion
+      ? fetchedCatalog
+      : DEFAULT_CATALOG;
 
   useEffect(() => {
     return () => {
@@ -249,6 +265,10 @@ export default function App() {
           }
         />
         <Route path="/shop" element={<Shop catalog={catalog} onAddToCart={handleAddToCart} />} />
+        <Route
+          path="/shop/brands/:brandSlug"
+          element={<Shop catalog={catalog} onAddToCart={handleAddToCart} />}
+        />
         <Route
           path="/shop/:categorySlug"
           element={<Shop catalog={catalog} onAddToCart={handleAddToCart} />}

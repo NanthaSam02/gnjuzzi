@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { handleProductImageError } from "../data/products";
 import "./Hero.css";
 
 export default function Hero({ data }) {
@@ -30,7 +31,11 @@ export default function Hero({ data }) {
 
         <div className="hero-visual">
           <div className="hero-img-frame">
-            <img src={data.heroImage} alt={data.headline} />
+            <img
+              src={data.heroImage}
+              alt={data.headline}
+              onError={handleProductImageError}
+            />
           </div>
         </div>
       </div>

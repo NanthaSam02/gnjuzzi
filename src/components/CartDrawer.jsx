@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Plus, Minus, Trash2, MessageCircle, CheckCircle2 } from "lucide-react";
+import { isCartItemOutOfStock, resolveProductImage } from "../data/products";
 import "./CartDrawer.css";
 
 export default function CartDrawer({
@@ -22,14 +23,22 @@ export default function CartDrawer({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose]);
 
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const purchasableCart = cart.filter((item) => !isCartItemOutOfStock(item));
+  const hasOutOfStock = purchasableCart.length !== cart.length;
+  const subtotal = Number(
+    purchasableCart
+      .reduce((sum, item) => sum + Number(item.price || 0) * item.qty, 0)
+      .toFixed(2)
+  );
 
   const handleWhatsAppOrder = () => {
-    if (cart.length === 0) return;
+    if (purchasableCart.length === 0) return;
 
-    const lines = cart.map(
+    const lines = purchasableCart.map(
       (item, i) =>
-        `${i + 1}. ${item.name} (${item.ml}) x ${item.qty} = ${currency} $${item.price * item.qty}`
+        `${i + 1}. ${item.name} (${item.ml}) x ${item.qty} = ${currency} $${(
+          Number(item.price || 0) * item.qty
+        ).toFixed(2)}`
     );
 
     const message = [
@@ -79,13 +88,20 @@ export default function CartDrawer({
                   <span>Pick a fragrance or diffuser to get started.</span>
                 </div>
               ) : (
-                cart.map((item) => (
+                cart.map((item) => {
+                  const itemOos = isCartItemOutOfStock(item);
+                  return (
                   <div key={item.id} className="cart-item">
-                    <img src={item.image} alt={item.name} className="cart-item-img" />
+                    <img
+                      src={resolveProductImage(item.image)}
+                      alt={item.name}
+                      className="cart-item-img"
+                    />
                     <div className="cart-item-info">
                       <h4>{item.name}</h4>
                       <span className="cart-item-meta">
                         {item.ml} • {currency} ${item.price}
+                        {itemOos ? " • Out of Stock" : ""}
                       </span>
 
                       <div className="qty-controls">
@@ -107,16 +123,17 @@ export default function CartDrawer({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      className="remove-btn"
-                      onClick={() => onRemoveItem(item.id)}
-                      aria-label="Remove item"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                ))
+                      <button
+                        type="button"
+                        className="remove-btn"
+                        onClick={() => onRemoveItem(item.id)}
+                        aria-label="Remove item"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  );
+                })
               )}
             </div>
 
@@ -129,10 +146,17 @@ export default function CartDrawer({
                   </strong>
                 </div>
 
+                {hasOutOfStock && (
+                  <p style={{ fontSize: "0.78rem", color: "#a62626", marginBottom: "0.65rem" }}>
+                    Out-of-stock items are excluded from checkout.
+                  </p>
+                )}
+
                 <div className="cart-checkout-actions">
                   <button
                     type="button"
                     className="studio-checkout-btn"
+                    disabled={purchasableCart.length === 0}
                     onClick={() => onPlaceOrder?.("Studio Order")}
                   >
                     <CheckCircle2 size={17} />
@@ -142,6 +166,7 @@ export default function CartDrawer({
                   <button
                     type="button"
                     className="whatsapp-checkout-btn"
+                    disabled={purchasableCart.length === 0}
                     onClick={handleWhatsAppOrder}
                   >
                     <MessageCircle size={18} />

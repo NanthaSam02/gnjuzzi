@@ -1,11 +1,30 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, SlidersHorizontal, ChevronRight, Plus } from "lucide-react";
+import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { getProductSlug } from "../utils/productSlug";
+import {
+  resolveProductImage,
+  handleProductImageError,
+  isVariantOutOfStock,
+} from "../data/products";
 import "./Shop.css";
 
 const ITEMS_PER_PAGE = 9;
+
+function getVisiblePages(currentPage, totalPages) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  const left = Math.max(2, currentPage - 1);
+  const right = Math.min(totalPages - 1, currentPage + 1);
+  if (left > 2) pages.push("ellipsis-left");
+  for (let p = left; p <= right; p++) pages.push(p);
+  if (right < totalPages - 1) pages.push("ellipsis-right");
+  pages.push(totalPages);
+  return pages;
+}
 
 const PERFUME_BRANDS = [
   { id: "ahsan", name: "Ahsan", monogram: "AHSAN", tagline: "Attar & Oils" },
@@ -60,10 +79,10 @@ const CATEGORY_META = {
     breadcrumb: "HOME  |  PRODUCTS  |  DIFFUSER",
     title: "Diffuser",
     description:
-      "A diffuser disperses essential oils into the air, creating a soothing atmosphere and promoting relaxation.",
+      "Bakhoor, oudh resins, and aromatic burners crafted to infuse rooms with warm lingering fragrance.",
     bannerImage:
       "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=1600&q=80",
-    comingSoon: true,
+    comingSoon: false,
   },
   candle: {
     breadcrumb: "HOME  |  PRODUCTS  |  CANDLE",
@@ -87,19 +106,28 @@ const CATEGORY_META = {
     breadcrumb: "HOME  |  PRODUCTS  |  ROOM SPRAY",
     title: "Room Spray",
     description:
-      "Elevate your space with our invigorating room spray. A burst of refreshing fragrance in every spray, instantly revitalizing your surroundings.",
+      "Elevate your space with our invigorating room sprays and air fresheners for instant botanical freshness.",
     bannerImage:
       "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=1600&q=80",
-    comingSoon: true,
+    comingSoon: false,
   },
   gifts: {
     breadcrumb: "HOME  |  PRODUCTS  |  GIFTS",
     title: "Gifts",
     description:
-      "Thoughtfully presented scent sets and bespoke gifting options.",
+      "Thoughtfully curated perfume discovery sets, festive combos, and exclusive gift collections.",
     bannerImage:
-      "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=1600&q=80",
-    comingSoon: true,
+      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1600&q=80",
+    comingSoon: false,
+  },
+  accessories: {
+    breadcrumb: "HOME  |  PRODUCTS  |  ACCESSORIES",
+    title: "Accessories",
+    description:
+      "Atelier essentials, prayer mats, henna cones, tasbih counters, traditional wear, and wellness items.",
+    bannerImage:
+      "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=1600&q=80",
+    comingSoon: false,
   },
   promotions: {
     breadcrumb: "HOME  |  PROMOTIONS",
@@ -119,25 +147,75 @@ function formatSlugTitle(slug) {
     .join(" ");
 }
 
+function normalizeToken(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function matchesBrandExplicit(product, brandSlug) {
+  const target = normalizeToken(brandSlug);
+  if (!target) return true;
+  const productBrand = normalizeToken(product.brand);
+  if (productBrand === target) return true;
+  if (target === "gn-fragrance" && (productBrand === "gn-juzzi" || productBrand === "gn-fragrance")) {
+    return true;
+  }
+  if (target === "gn-juzzi" && (productBrand === "gn-juzzi" || productBrand === "gn-fragrance")) {
+    return true;
+  }
+  return false;
+}
+
+function matchesBrandNameFallback(product, brandSlug) {
+  const target = normalizeToken(brandSlug);
+  if (!target) return true;
+  const haystack = `${product.brand || ""} ${product.name || ""} ${product.baseName || ""}`.toLowerCase();
+  if (target === "al-rehab") return /\bal[-\s]?rehab\b/.test(haystack);
+  if (target === "gn-fragrance" || target === "gn-juzzi") return /\bgn\b/.test(haystack);
+  const escaped = target.replace(/-/g, "[\\s-]+");
+  return new RegExp(`\\b${escaped}\\b`, "i").test(haystack);
+}
+
 function ShopCatalogBody({
   catalog,
   normalizedSlug,
+  normalizedBrandSlug = "",
   fallbackTitle,
   meta,
   onAddToCart,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [brandFilter, setBrandFilter] = useState("");
   const [sortBy, setSortBy] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const toolbarRef = useRef(null);
 
+  const activeBrand = normalizedBrandSlug || brandFilter;
+
   const categoryProducts = useMemo(() => {
     if (meta.comingSoon) return [];
-    return (catalog?.products || []).filter((p) => {
+    const allProducts = catalog?.products || [];
+    const hasExplicitForBrand = activeBrand
+      ? allProducts.some((p) => matchesBrandExplicit(p, activeBrand))
+      : false;
+    const matchesActiveBrand = (p) =>
+      hasExplicitForBrand
+        ? matchesBrandExplicit(p, activeBrand)
+        : matchesBrandNameFallback(p, activeBrand);
+
+    return allProducts.filter((p) => {
+      if (normalizedBrandSlug) {
+        return matchesActiveBrand(p);
+      }
+      if (brandFilter && !matchesActiveBrand(p)) {
+        return false;
+      }
       if (normalizedSlug === "all" || normalizedSlug === "promotions") {
         return true;
       }
-      const cat = p.category?.toLowerCase() || "";
+      const cat = (p.category || "").toLowerCase();
       if (
         normalizedSlug === "perfumes" ||
         normalizedSlug === "brand-perfumes" ||
@@ -148,9 +226,17 @@ function ShopCatalogBody({
       if (normalizedSlug === "wholesale") {
         return cat === "wholesale" || cat.includes("perfume");
       }
-      return cat === fallbackTitle.toLowerCase();
+      return cat === normalizedSlug || cat === fallbackTitle.toLowerCase();
     });
-  }, [catalog, meta.comingSoon, normalizedSlug, fallbackTitle]);
+  }, [
+    catalog,
+    meta.comingSoon,
+    normalizedSlug,
+    normalizedBrandSlug,
+    brandFilter,
+    activeBrand,
+    fallbackTitle,
+  ]);
 
   const filteredAndSorted = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -158,6 +244,11 @@ function ShopCatalogBody({
       ? categoryProducts.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
+            (p.baseName || "").toLowerCase().includes(q) ||
+            (p.variation || "").toLowerCase().includes(q) ||
+            (p.brand || "").toLowerCase().includes(q) ||
+            (p.sku || "").toLowerCase().includes(q) ||
+            (p.scentFamily || "").toLowerCase().includes(q) ||
             (p.category || "").toLowerCase().includes(q) ||
             (p.notes || []).some((n) => n.toLowerCase().includes(q))
         )
@@ -167,9 +258,9 @@ function ShopCatalogBody({
 
     const sorted = [...filtered];
     if (sortBy === "price-asc") {
-      sorted.sort((a, b) => (a.sizes?.[0]?.price || 0) - (b.sizes?.[0]?.price || 0));
+      sorted.sort((a, b) => (a.price ?? a.sizes?.[0]?.price ?? 0) - (b.price ?? b.sizes?.[0]?.price ?? 0));
     } else if (sortBy === "price-desc") {
-      sorted.sort((a, b) => (b.sizes?.[0]?.price || 0) - (a.sizes?.[0]?.price || 0));
+      sorted.sort((a, b) => (b.price ?? b.sizes?.[0]?.price ?? 0) - (a.price ?? a.sizes?.[0]?.price ?? 0));
     } else if (sortBy === "name-asc") {
       sorted.sort((a, b) => a.name.localeCompare(b.name));
     }
@@ -191,6 +282,11 @@ function ShopCatalogBody({
     setCurrentPage(1);
   };
 
+  const handleBrandFilterChange = (e) => {
+    setBrandFilter(e.target.value);
+    setCurrentPage(1);
+  };
+
   const handleSortChange = (e) => {
     setSortBy(e.target.value);
     setCurrentPage(1);
@@ -198,6 +294,7 @@ function ShopCatalogBody({
 
   const handleResetFilters = () => {
     setSearchTerm("");
+    setBrandFilter("");
     setSortBy("");
     setCurrentPage(1);
   };
@@ -208,7 +305,7 @@ function ShopCatalogBody({
     toolbarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  if (meta.comingSoon || categoryProducts.length === 0) {
+  if (meta.comingSoon || (!activeBrand && !searchTerm && categoryProducts.length === 0)) {
     return (
       <section className="shop-exact-body">
         <div className="container">
@@ -218,7 +315,9 @@ function ShopCatalogBody({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            Coming soon...
+            {normalizedBrandSlug
+              ? `No ${fallbackTitle} products available yet.`
+              : "Coming soon..."}
           </motion.div>
         </div>
       </section>
@@ -246,11 +345,33 @@ function ShopCatalogBody({
               type="button"
               className="shop-filter-reset-btn"
               onClick={handleResetFilters}
-              disabled={!searchTerm && !sortBy}
+              disabled={!searchTerm && !sortBy && !brandFilter}
             >
               <SlidersHorizontal size={15} aria-hidden="true" />
               <span>Filter</span>
             </button>
+
+            {!normalizedBrandSlug && (
+              <>
+                <span className="shop-toolbar-divider" aria-hidden="true">|</span>
+                <label htmlFor="shop-brand-select" className="shop-sort-label">
+                  Brand
+                </label>
+                <select
+                  id="shop-brand-select"
+                  className="shop-sort-select"
+                  value={brandFilter}
+                  onChange={handleBrandFilterChange}
+                >
+                  <option value="">ALL BRANDS</option>
+                  {PERFUME_BRANDS.map((brand) => (
+                    <option key={brand.id} value={brand.id}>
+                      {brand.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
             <span className="shop-toolbar-divider" aria-hidden="true">|</span>
 
@@ -301,12 +422,28 @@ function ShopCatalogBody({
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
               {paginatedProducts.map((item, idx) => {
-                const firstSize = item.sizes?.[0];
-                const tagLabel = item.tag || item.category;
+                const firstSize = item.sizes?.[0] || {
+                  ml: item.ml || item.variation || "Standard",
+                  price: item.price,
+                  inStock: item.inStock,
+                };
+                const itemOutOfStock = isVariantOutOfStock(item, firstSize);
+                const cleanScent =
+                  item.scentFamily && !/^not specified$/i.test(item.scentFamily)
+                    ? item.scentFamily
+                    : "";
+                const tagLabel =
+                  cleanScent ||
+                  item.tag ||
+                  (item.brand && item.brand !== "GN Juzzi" ? item.brand : "") ||
+                  item.category;
                 const productSlug = getProductSlug(item);
+                const imageUrl = resolveProductImage(item);
+                const itemPrice = item.price ?? firstSize.price ?? 0;
+                const itemSizeLabel = (item.ml || firstSize.ml || item.variation || "").toUpperCase();
                 return (
                   <motion.article
-                    key={item.id}
+                    key={productSlug || item.id}
                     className="shop-exact-card"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -321,7 +458,12 @@ function ShopCatalogBody({
                       className="shop-exact-card-media"
                       aria-label={item.name}
                     >
-                      <img src={item.image} alt={item.name} loading="lazy" />
+                      <img
+                        src={imageUrl}
+                        alt={item.name}
+                        loading="lazy"
+                        onError={handleProductImageError}
+                      />
                     </Link>
 
                     <div className="shop-exact-card-info">
@@ -334,36 +476,38 @@ function ShopCatalogBody({
                       >
                         <h3 className="shop-exact-card-title">{item.name}</h3>
                       </Link>
-                      {firstSize && (
+                      {itemSizeLabel && (
                         <span className="shop-exact-card-size">
-                          {firstSize.ml.toUpperCase()}
+                          {itemSizeLabel}
                         </span>
                       )}
 
-                      {firstSize && (
-                        <div className="shop-exact-card-footer">
-                          <span className="shop-exact-card-price">
-                            {currency} ${firstSize.price}
-                          </span>
-                          <button
-                            type="button"
-                            className="shop-exact-add-btn"
-                            onClick={() =>
-                              onAddToCart({
-                                id: `${item.id}-${firstSize.ml}`,
-                                productId: item.id,
-                                name: item.name,
-                                ml: firstSize.ml,
-                                price: firstSize.price,
-                                image: item.image,
-                              })
-                            }
-                          >
-                            <Plus size={14} aria-hidden="true" />
-                            <span>Add</span>
-                          </button>
-                        </div>
-                      )}
+                      <div className="shop-exact-card-footer">
+                        <span className="shop-exact-card-price">
+                          {currency} ${Number(itemPrice).toFixed(2).replace(/\.00$/, "")}
+                        </span>
+                        <button
+                          type="button"
+                          className="shop-exact-add-btn"
+                          disabled={itemOutOfStock}
+                          onClick={() =>
+                            onAddToCart({
+                              id: `${item.id}-${firstSize.ml || "STD"}`,
+                              productId: item.id,
+                              sku: item.sku,
+                              slug: productSlug,
+                              name: item.name,
+                              ml: firstSize.ml || "Standard",
+                              price: itemPrice,
+                              image: imageUrl,
+                              inStock: !itemOutOfStock,
+                            })
+                          }
+                        >
+                          <Plus size={14} aria-hidden="true" />
+                          <span>{itemOutOfStock ? "Out of Stock" : "Add"}</span>
+                        </button>
+                      </div>
                     </div>
                   </motion.article>
                 );
@@ -376,18 +520,34 @@ function ShopCatalogBody({
         <div className="shop-pagination-wrap">
           {totalPages > 1 && (
             <nav className="shop-pagination" aria-label="Catalog pagination">
-              {Array.from({ length: totalPages }, (_, idx) => {
-                const pageNum = idx + 1;
-                const isActive = pageNum === safePage;
+              <button
+                type="button"
+                className="shop-page-btn"
+                aria-label="Previous page"
+                disabled={safePage <= 1}
+                onClick={() => goToPage(safePage - 1)}
+              >
+                <ChevronLeft size={16} />
+              </button>
+
+              {getVisiblePages(safePage, totalPages).map((entry) => {
+                if (typeof entry === "string") {
+                  return (
+                    <span key={entry} className="shop-page-ellipsis" aria-hidden="true">
+                      …
+                    </span>
+                  );
+                }
+                const isActive = entry === safePage;
                 return (
                   <button
-                    key={pageNum}
+                    key={entry}
                     type="button"
                     className={`shop-page-btn ${isActive ? "active" : ""}`}
                     aria-current={isActive ? "page" : undefined}
-                    onClick={() => goToPage(pageNum)}
+                    onClick={() => goToPage(entry)}
                   >
-                    {pageNum}
+                    {entry}
                   </button>
                 );
               })}
@@ -526,7 +686,7 @@ function BrandPerfumesBody() {
                   }}
                 >
                   <Link
-                    to="/shop/perfumes"
+                    to={`/shop/brands/${brand.id}`}
                     className={`brand-emblem-card brand-style-${brand.id}`}
                     aria-label={`Explore ${brand.name} perfumes`}
                   >
@@ -553,20 +713,36 @@ function BrandPerfumesBody() {
 }
 
 export default function Shop({ catalog, onAddToCart, defaultCategory = "all" }) {
-  const { categorySlug } = useParams();
+  const { categorySlug, brandSlug } = useParams();
+  const normalizedBrandSlug = normalizeToken(brandSlug);
   const activeSlug = (categorySlug || defaultCategory || "all").toLowerCase();
   const normalizedSlug = activeSlug === "diffusers" ? "diffuser" : activeSlug;
 
-  const fallbackTitle = formatSlugTitle(normalizedSlug);
-  const meta = CATEGORY_META[normalizedSlug] || {
-    breadcrumb: `HOME  |  PRODUCTS  |  ${fallbackTitle.toUpperCase()}`,
-    title: fallbackTitle,
-    description:
-      "A diffuser disperses essential oils into the air, creating a soothing atmosphere and promoting relaxation.",
-    bannerImage:
-      "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=1600&q=80",
-    comingSoon: true,
-  };
+  const matchedBrand = PERFUME_BRANDS.find((b) => b.id === normalizedBrandSlug);
+  const brandTitle =
+    matchedBrand?.name || (normalizedBrandSlug ? formatSlugTitle(normalizedBrandSlug) : "");
+  const fallbackTitle = normalizedBrandSlug ? brandTitle : formatSlugTitle(normalizedSlug);
+
+  const meta = normalizedBrandSlug
+    ? {
+        breadcrumb: `HOME  |  BRANDS  |  ${brandTitle.toUpperCase()}`,
+        title: brandTitle,
+        description: matchedBrand?.tagline
+          ? `${matchedBrand.tagline} — curated ${brandTitle} fragrances, attars, and blends available at GN Juzzi Perfumeries.`
+          : `Curated fragrances and blends by ${brandTitle} available at GN Juzzi Perfumeries.`,
+        bannerImage:
+          "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1600&q=80",
+        comingSoon: false,
+      }
+    : CATEGORY_META[normalizedSlug] || {
+        breadcrumb: `HOME  |  PRODUCTS  |  ${fallbackTitle.toUpperCase()}`,
+        title: fallbackTitle,
+        description:
+          "A diffuser disperses essential oils into the air, creating a soothing atmosphere and promoting relaxation.",
+        bannerImage:
+          "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=1600&q=80",
+        comingSoon: true,
+      };
 
   return (
     <main className="shop-exact-page">
@@ -579,7 +755,7 @@ export default function Shop({ catalog, onAddToCart, defaultCategory = "all" }) 
         />
         <div className="shop-exact-banner-overlay" />
         <motion.div
-          key={normalizedSlug}
+          key={normalizedBrandSlug ? `brand-${normalizedBrandSlug}` : normalizedSlug}
           className="container shop-exact-banner-content"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -591,13 +767,14 @@ export default function Shop({ catalog, onAddToCart, defaultCategory = "all" }) 
         </motion.div>
       </section>
 
-      {normalizedSlug === "brand-perfumes" ? (
+      {!normalizedBrandSlug && normalizedSlug === "brand-perfumes" ? (
         <BrandPerfumesBody key="brand-perfumes" />
       ) : (
         <ShopCatalogBody
-          key={normalizedSlug}
+          key={normalizedBrandSlug ? `brand-${normalizedBrandSlug}` : normalizedSlug}
           catalog={catalog}
           normalizedSlug={normalizedSlug}
+          normalizedBrandSlug={normalizedBrandSlug}
           fallbackTitle={fallbackTitle}
           meta={meta}
           onAddToCart={onAddToCart}

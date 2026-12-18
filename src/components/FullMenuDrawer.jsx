@@ -11,6 +11,7 @@ const PRODUCT_SUB_LINKS = [
   { label: "Diffuser", to: "/shop/diffuser" },
   { label: "Room Spray", to: "/shop/room-spray" },
   { label: "Gifts", to: "/shop/gifts" },
+  { label: "Accessories", to: "/shop/accessories" },
 ];
 
 const MAIN_MENU_LINKS = [

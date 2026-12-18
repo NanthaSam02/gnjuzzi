@@ -1,11 +1,6 @@
-export function getProductSlug(product) {
-  if (!product) return "";
-  if (product.slug) return product.slug;
-  return (product.name || product.id || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+import { getProductSlug } from "../data/products";
+
+export { getProductSlug };
 
 export function findProductBySlug(products = [], slug = "") {
   if (!slug) return null;
@@ -14,7 +9,8 @@ export function findProductBySlug(products = [], slug = "") {
     products.find(
       (item) =>
         getProductSlug(item) === target ||
-        (item.id || "").toLowerCase() === target
+        (item.id || "").toLowerCase() === target ||
+        (item.sku || "").toLowerCase() === target
     ) || null
   );
 }

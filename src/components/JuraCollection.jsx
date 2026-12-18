@@ -1,23 +1,86 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, MapPin } from "lucide-react";
+import {
+  getProductSlug,
+  resolveProductImage,
+  handleProductImageError,
+} from "../data/products";
 import "./JuraCollection.css";
 
-export default function JuraCollection({ items, currency, onAddToCart }) {
-  const [activeId, setActiveId] = useState(items?.[0]?.id || "arab-street");
+const CITY_PATTERNS = {
+  "arab-street": /arab\s*stre+t/i,
+  "little-india": /little\s*india/i,
+  "china-town": /china\s*town/i,
+  "marina-bay": /marina\s*bay/i,
+};
 
-  if (!items || items.length === 0) return null;
+export default function JuraCollection({
+  items = [],
+  products = [],
+  currency = "SGD",
+  onAddToCart,
+}) {
+  const resolvedItems = useMemo(() => {
+    const juraSetFallback = products.find((p) => /jura singapore edition/i.test(p.name));
 
-  const current = items.find((item) => item.id === activeId) || items[0];
+    return (items || []).map((tab) => {
+      const pattern = CITY_PATTERNS[tab.id];
+      const matched =
+        (pattern &&
+          products.find((p) =>
+            pattern.test(`${p.variation || ""} ${p.name || ""}`)
+          )) ||
+        juraSetFallback;
+
+      if (!matched) {
+        return {
+          ...tab,
+          productId: tab.id,
+          sku: "",
+          slug: "",
+          inStock: true,
+        };
+      }
+
+      return {
+        ...tab,
+        productId: matched.id,
+        sku: matched.sku || "",
+        slug: getProductSlug(matched),
+        title: matched.name,
+        subtitle: matched.scentFamily
+          ? `${matched.scentFamily} • ${tab.subtitle}`
+          : tab.subtitle,
+        ml: matched.ml || tab.ml || "15ML",
+        price: matched.price ?? tab.price,
+        image: resolveProductImage(matched),
+        inStock: matched.inStock !== false,
+      };
+    });
+  }, [items, products]);
+
+  const [activeId, setActiveId] = useState(
+    () => resolvedItems[0]?.id || "arab-street"
+  );
+
+  if (!resolvedItems.length) return null;
+
+  const current =
+    resolvedItems.find((item) => item.id === activeId) || resolvedItems[0];
 
   const handleAdd = () => {
     onAddToCart({
-      id: `${current.id}-${current.ml}`,
-      productId: current.id,
+      id: `${current.productId}-${current.ml}`,
+      productId: current.productId,
+      sku: current.sku,
+      slug: current.slug,
       name: current.title,
       ml: current.ml,
       price: current.price,
       image: current.image,
+      inStock: current.inStock,
     });
   };
 
@@ -31,7 +94,7 @@ export default function JuraCollection({ items, currency, onAddToCart }) {
           </div>
 
           <div className="jura-tabs" role="tablist" aria-label="Jura Heritage Locations">
-            {items.map((item) => {
+            {resolvedItems.map((item) => {
               const isActive = item.id === current.id;
               return (
                 <button
@@ -60,14 +123,41 @@ export default function JuraCollection({ items, currency, onAddToCart }) {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="jura-visual">
-              <img src={current.image} alt={current.title} loading="lazy" />
+              {current.slug ? (
+                <Link to={`/product/${current.slug}`} aria-label={current.title}>
+                  <img
+                    src={current.image}
+                    alt={current.title}
+                    loading="lazy"
+                    onError={handleProductImageError}
+                  />
+                </Link>
+              ) : (
+                <img
+                  src={current.image}
+                  alt={current.title}
+                  loading="lazy"
+                  onError={handleProductImageError}
+                />
+              )}
             </div>
 
             <div className="jura-info">
               <span className="jura-location-tag">
                 SINGAPORE EDITION • {current.city.toUpperCase()}
               </span>
-              <h3 className="jura-title">{current.title}</h3>
+              <h3 className="jura-title">
+                {current.slug ? (
+                  <Link
+                    to={`/product/${current.slug}`}
+                    style={{ color: "inherit", textDecoration: "none" }}
+                  >
+                    {current.title}
+                  </Link>
+                ) : (
+                  current.title
+                )}
+              </h3>
               <p className="jura-subtitle">{current.subtitle}</p>
 
               <div className="jura-notes">
@@ -86,10 +176,26 @@ export default function JuraCollection({ items, currency, onAddToCart }) {
                   </strong>
                 </div>
 
-                <button type="button" className="btn-primary" onClick={handleAdd}>
-                  <ShoppingBag size={17} />
-                  <span>Add to Bag</span>
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+                  {current.slug && (
+                    <Link
+                      to={`/product/${current.slug}`}
+                      className="btn-secondary"
+                      style={{ borderColor: "rgba(251, 249, 245, 0.35)", color: "#fbf9f5" }}
+                    >
+                      View Details
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={!current.inStock}
+                    onClick={handleAdd}
+                  >
+                    <ShoppingBag size={17} />
+                    <span>{current.inStock ? "Add to Bag" : "Out of Stock"}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </motion.div>

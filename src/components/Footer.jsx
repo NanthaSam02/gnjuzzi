@@ -49,6 +49,8 @@ export default function Footer({ brand }) {
             <Link to="/shop/candle">Candle</Link>
             <Link to="/shop/diffuser">Diffuser</Link>
             <Link to="/shop/room-spray">Room Spray</Link>
+            <Link to="/shop/gifts">Gifts</Link>
+            <Link to="/shop/accessories">Accessories</Link>
           </div>
 
           <div className="footer-col footer-connect-col">

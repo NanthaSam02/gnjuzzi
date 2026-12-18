@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, X, ShoppingBag, ArrowRight } from "lucide-react";
+import { getProductSlug } from "../utils/productSlug";
+import { resolveProductImage, isVariantOutOfStock } from "../data/products";
 import "./SearchModal.css";
 
 const QUICK_NOTES = ["Oud", "Jasmine", "Saffron", "Bergamot", "Sandalwood"];
@@ -35,30 +37,47 @@ export default function SearchModal({
     if (!catalog) return [];
 
     const products = (catalog.products || []).map((p) => {
-      const defaultSize = p.sizes?.[0] || { ml: "50ml", price: 0 };
+      const defaultSize = p.sizes?.[0] || {
+        ml: p.ml || p.variation || "Standard",
+        price: p.price || 0,
+      };
       return {
         id: `${p.id}-${defaultSize.ml}`,
         productId: p.id,
+        sku: p.sku || "",
+        slug: getProductSlug(p),
         name: p.name,
+        baseName: p.baseName || "",
+        variation: p.variation || "",
+        brand: p.brand || "",
         category: p.category,
+        scentFamily: p.scentFamily || "",
         description: p.description,
         notes: p.notes || [],
         ml: defaultSize.ml,
-        price: defaultSize.price,
-        image: p.image,
+        price: p.price ?? defaultSize.price,
+        image: resolveProductImage(p),
+        inStock: !isVariantOutOfStock(p, defaultSize),
       };
     });
 
     const jura = (catalog.juraCollection || []).map((j) => ({
       id: `${j.id}-${j.ml}`,
       productId: j.id,
+      sku: "",
+      slug: "",
       name: j.title,
+      baseName: j.title,
+      variation: "",
+      brand: "JURA",
       category: "JURA Heritage",
+      scentFamily: "",
       description: j.subtitle,
       notes: j.notes || [],
       ml: j.ml,
       price: j.price,
-      image: j.image,
+      image: resolveProductImage(j.image),
+      inStock: true,
     }));
 
     return [...products, ...jura];
@@ -67,15 +86,22 @@ export default function SearchModal({
   const trimmed = query.trim().toLowerCase();
 
   const results = useMemo(() => {
-    if (!trimmed) return searchableItems.slice(0, 4);
+    if (!trimmed) return searchableItems.slice(0, 6);
     return searchableItems.filter(
       (item) =>
         item.name.toLowerCase().includes(trimmed) ||
+        item.baseName.toLowerCase().includes(trimmed) ||
+        item.variation.toLowerCase().includes(trimmed) ||
+        item.brand.toLowerCase().includes(trimmed) ||
+        item.sku.toLowerCase().includes(trimmed) ||
+        item.scentFamily.toLowerCase().includes(trimmed) ||
         item.category.toLowerCase().includes(trimmed) ||
         item.description.toLowerCase().includes(trimmed) ||
         item.notes.some((note) => note.toLowerCase().includes(trimmed))
     );
   }, [searchableItems, trimmed]);
+
+  const visibleResults = useMemo(() => results.slice(0, 24), [results]);
 
   const currency = catalog?.brand?.currency || "SGD";
 
@@ -167,12 +193,28 @@ export default function SearchModal({
                 </div>
               ) : (
                 <div className="search-results-list">
-                  {results.map((item) => (
+                  {visibleResults.map((item) => (
                     <div key={item.id} className="search-result-item">
-                      <img src={item.image} alt={item.name} />
+                      {item.slug ? (
+                        <Link to={`/product/${item.slug}`} onClick={handleClose}>
+                          <img src={item.image} alt={item.name} />
+                        </Link>
+                      ) : (
+                        <img src={item.image} alt={item.name} />
+                      )}
                       <div className="search-result-info">
                         <span className="search-result-cat">{item.category}</span>
-                        <h4>{item.name}</h4>
+                        {item.slug ? (
+                          <Link
+                            to={`/product/${item.slug}`}
+                            onClick={handleClose}
+                            style={{ textDecoration: "none", color: "inherit" }}
+                          >
+                            <h4>{item.name}</h4>
+                          </Link>
+                        ) : (
+                          <h4>{item.name}</h4>
+                        )}
                         <div className="search-result-notes">
                           {item.notes.map((n) => (
                             <span key={n}>{n}</span>
@@ -186,19 +228,23 @@ export default function SearchModal({
                         <button
                           type="button"
                           className="search-add-btn"
+                          disabled={!item.inStock}
                           onClick={() =>
                             onAddToCart({
                               id: item.id,
                               productId: item.productId,
+                              sku: item.sku,
+                              slug: item.slug,
                               name: item.name,
                               ml: item.ml,
                               price: item.price,
                               image: item.image,
+                              inStock: item.inStock,
                             })
                           }
                         >
                           <ShoppingBag size={14} />
-                          <span>Add to Bag</span>
+                          <span>{item.inStock ? "Add to Bag" : "Out of Stock"}</span>
                         </button>
                       </div>
                     </div>

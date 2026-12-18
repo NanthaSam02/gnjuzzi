@@ -1,7 +1,28 @@
+import catalogData from "../data/catalog.json";
+import {
+  CATALOG_SIGNATURE,
+  products as catalogProducts,
+  isCartItemOutOfStock,
+  resolveProductImage,
+} from "../data/products";
+
 export const DB_KEY = "gn_juzzi_fullstack_db_v1";
 
+export const DEFAULT_CATALOG = {
+  ...catalogData,
+  catalogVersion: CATALOG_SIGNATURE,
+  products: catalogProducts,
+};
+
 export function createInitialDb() {
+  const sampleWhiteOudh =
+    catalogProducts.find((p) => p.id === "gn-005") || catalogProducts[0];
+  const sampleKasthoori =
+    catalogProducts.find((p) => p.id === "gn-006") || catalogProducts[1] || catalogProducts[0];
+
   return {
+    catalogVersion: CATALOG_SIGNATURE,
+    catalog: DEFAULT_CATALOG,
     auth: {
       isAuthenticated: false,
       currentUser: null,
@@ -44,55 +65,51 @@ export function createInitialDb() {
       },
     ],
     cart: [],
-    wishlist: ["gn-01", "gn-04"],
+    wishlist: [sampleWhiteOudh?.id, sampleKasthoori?.id].filter(Boolean),
     orders: [
       {
         id: "GNJ-2026-0108",
         date: "2026-12-10T14:30:00.000Z",
         status: "Pending Payment",
         currency: "SGD",
-        total: 88,
-        items: [
-          {
-            id: "gn-01-50ml",
-            productId: "gn-01",
-            name: "Velvet Oud & Saffron",
-            ml: "50ml",
-            price: 88,
-            qty: 1,
-            image:
-              "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
-          },
-        ],
+        total: sampleKasthoori?.price || 6.9,
+        items: sampleKasthoori
+          ? [
+              {
+                id: `${sampleKasthoori.id}-${sampleKasthoori.ml || "8ML"}`,
+                productId: sampleKasthoori.id,
+                sku: sampleKasthoori.sku,
+                slug: sampleKasthoori.slug,
+                name: sampleKasthoori.name,
+                ml: sampleKasthoori.ml || "8ML",
+                price: sampleKasthoori.price,
+                qty: 1,
+                image: resolveProductImage(sampleKasthoori),
+              },
+            ]
+          : [],
       },
       {
         id: "GNJ-2026-0104",
         date: "2026-11-28T11:20:00.000Z",
         status: "Delivered",
         currency: "SGD",
-        total: 116,
-        items: [
-          {
-            id: "gn-04-50ML",
-            productId: "gn-04",
-            name: "GN Jasmine Eau de Parfum",
-            ml: "50ML",
-            price: 88,
-            qty: 1,
-            image:
-              "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
-          },
-          {
-            id: "gn-04-10ML",
-            productId: "gn-04",
-            name: "GN Jasmine Eau de Parfum",
-            ml: "10ML",
-            price: 28,
-            qty: 1,
-            image:
-              "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
-          },
-        ],
+        total: sampleWhiteOudh?.price || 6.5,
+        items: sampleWhiteOudh
+          ? [
+              {
+                id: `${sampleWhiteOudh.id}-${sampleWhiteOudh.ml || "30ML"}`,
+                productId: sampleWhiteOudh.id,
+                sku: sampleWhiteOudh.sku,
+                slug: sampleWhiteOudh.slug,
+                name: sampleWhiteOudh.name,
+                ml: sampleWhiteOudh.ml || "30ML",
+                price: sampleWhiteOudh.price,
+                qty: 1,
+                image: resolveProductImage(sampleWhiteOudh),
+              },
+            ]
+          : [],
       },
     ],
     rewards: {
@@ -111,9 +128,23 @@ export function createInitialDb() {
   };
 }
 
+function isCatalogSynced(parsed) {
+  return (
+    parsed?.catalogVersion === CATALOG_SIGNATURE &&
+    Array.isArray(parsed?.catalog?.products) &&
+    parsed.catalog.products.length === DEFAULT_CATALOG.products.length
+  );
+}
+
 function normalizeDb(parsed) {
   const base = createInitialDb();
   if (!parsed || typeof parsed !== "object") return base;
+
+  // Always sync catalog.products from parsed_products.json so edits reflect immediately
+  const catalog = {
+    ...DEFAULT_CATALOG,
+    products: DEFAULT_CATALOG.products,
+  };
 
   const rawAddresses = Array.isArray(parsed.addresses)
     ? parsed.addresses.map((addr) => ({
@@ -123,6 +154,8 @@ function normalizeDb(parsed) {
     : base.addresses;
 
   return {
+    catalogVersion: CATALOG_SIGNATURE,
+    catalog,
     auth: {
       isAuthenticated: Boolean(parsed.auth?.isAuthenticated && parsed.auth?.currentUser),
       currentUser: parsed.auth?.currentUser || null,
@@ -154,7 +187,12 @@ export function loadDb() {
       localStorage.setItem(DB_KEY, JSON.stringify(initial));
       return initial;
     }
-    return normalizeDb(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    const normalized = normalizeDb(parsed);
+    if (!isCatalogSynced(parsed)) {
+      localStorage.setItem(DB_KEY, JSON.stringify(normalized));
+    }
+    return normalized;
   } catch {
     return createInitialDb();
   }
@@ -359,8 +397,16 @@ export function toggleWishlistInDb(productId) {
 
 export function placeOrderInDb({ currency = "SGD", channel = "Studio Order" } = {}) {
   return updateDb((db) => {
-    if (!db.cart.length) return db;
-    const total = db.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const catalogList = db.catalog?.products || catalogProducts;
+    const purchasableItems = db.cart.filter(
+      (item) => !isCartItemOutOfStock(item, catalogList)
+    );
+    if (!purchasableItems.length) return db;
+    const total = Number(
+      purchasableItems
+        .reduce((sum, item) => sum + Number(item.price || 0) * item.qty, 0)
+        .toFixed(2)
+    );
     const earnedPoints = Math.max(10, Math.round(total));
     const orderId = `GNJ-${new Date().getFullYear()}-${String(
       Math.floor(1000 + Math.random() * 9000)
@@ -372,7 +418,7 @@ export function placeOrderInDb({ currency = "SGD", channel = "Studio Order" } = 
       status: channel === "WhatsApp" ? "Sent via WhatsApp" : "Pending Payment",
       currency,
       total,
-      items: db.cart.map((item) => ({ ...item })),
+      items: purchasableItems.map((item) => ({ ...item })),
     };
 
     const nextPoints = (db.rewards?.points || 0) + earnedPoints;

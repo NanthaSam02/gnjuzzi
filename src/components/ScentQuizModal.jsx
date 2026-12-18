@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Sparkles, ShoppingBag, RotateCcw } from "lucide-react";
+import { resolveProductImage, isVariantOutOfStock } from "../data/products";
 import "./ScentQuizModal.css";
 
 const QUESTIONS = [
@@ -77,8 +78,13 @@ export default function ScentQuizModal({
     }
   };
 
+  const purchasablePerfumes = products.filter(
+    (p) => !isVariantOutOfStock(p) && (p.category || "").toLowerCase() === "perfumes"
+  );
+  const candidates = purchasablePerfumes.length ? purchasablePerfumes : products;
+
   const getRecommendation = () => {
-    if (!products.length) return null;
+    if (!candidates.length) return null;
 
     const tally = answers.reduce((acc, key) => {
       acc[key] = (acc[key] || 0) + 1;
@@ -88,31 +94,52 @@ export default function ScentQuizModal({
     const topProfile = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0];
 
     if (topProfile === "oud") {
-      return products.find((p) => p.id === "gn-01") || products[0];
+      return (
+        candidates.find((p) =>
+          /oud|amber|saffron|spicy/i.test(`${p.name} ${p.scentFamily || ""}`)
+        ) || candidates[0]
+      );
     }
     if (topProfile === "fresh") {
-      return products.find((p) => p.id === "gn-02") || products[0];
+      return (
+        candidates.find((p) =>
+          /fresh|aquatic|citrus|neroli|mint|aqua/i.test(
+            `${p.name} ${p.scentFamily || ""}`
+          )
+        ) || candidates[0]
+      );
     }
     if (topProfile === "floral") {
-      return products.find((p) => p.id === "gn-03") || products[0];
+      return (
+        candidates.find((p) =>
+          /floral|jasmine|rose|musk/i.test(`${p.name} ${p.scentFamily || ""}`)
+        ) || candidates[0]
+      );
     }
-    return products[0];
+    return candidates[0];
   };
 
   const isResult = stepIdx >= QUESTIONS.length;
   const currentQ = QUESTIONS[stepIdx];
   const recommended = isResult ? getRecommendation() : null;
-  const defaultSize = recommended?.sizes?.[1] || recommended?.sizes?.[0];
+  const defaultSize = recommended?.sizes?.[1] ||
+    recommended?.sizes?.[0] || {
+      ml: recommended?.ml || recommended?.variation || "Standard",
+      price: recommended?.price || 0,
+    };
 
   const handleAddRecommended = () => {
     if (!recommended || !defaultSize) return;
     onAddToCart({
       id: `${recommended.id}-${defaultSize.ml}`,
       productId: recommended.id,
+      sku: recommended.sku,
+      slug: recommended.slug,
       name: recommended.name,
       ml: defaultSize.ml,
-      price: defaultSize.price,
-      image: recommended.image,
+      price: defaultSize.price ?? recommended.price,
+      image: resolveProductImage(recommended),
+      inStock: recommended.inStock !== false,
     });
     handleClose();
   };
@@ -177,7 +204,7 @@ export default function ScentQuizModal({
                   <p>{recommended.description}</p>
 
                   <div className="quiz-result-card">
-                    <img src={recommended.image} alt={recommended.name} />
+                    <img src={resolveProductImage(recommended)} alt={recommended.name} />
                     <div>
                       <strong>
                         {defaultSize.ml} • {currency} ${defaultSize.price}

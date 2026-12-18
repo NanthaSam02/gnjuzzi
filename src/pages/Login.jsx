@@ -1198,7 +1198,10 @@ export default function Login({
                   ) : (
                     <div className="account-wishlist-grid">
                       {wishlistProducts.map((item) => {
-                        const firstSize = item.sizes?.[0];
+                        const firstSize = item.sizes?.[0] || {
+                          ml: item.ml || item.variation || "Standard",
+                          price: item.price || 0,
+                        };
                         return (
                           <div key={item.id} className="wishlist-item-card">
                             <Link to={`/product/${getProductSlug(item)}`}>
@@ -1208,31 +1211,30 @@ export default function Login({
                               <Link to={`/product/${getProductSlug(item)}`}>
                                 <h3>{item.name}</h3>
                               </Link>
-                              {firstSize && (
-                                <span>
-                                  {firstSize.ml} • {currency} ${firstSize.price}
-                                </span>
-                              )}
+                              <span>
+                                {firstSize.ml} • {currency} ${firstSize.price}
+                              </span>
                               <div className="wishlist-item-actions">
-                                {firstSize && (
-                                  <button
-                                    type="button"
-                                    className="wishlist-add-btn"
-                                    onClick={() =>
-                                      onAddToCart({
-                                        id: `${item.id}-${firstSize.ml}`,
-                                        productId: item.id,
-                                        name: item.name,
-                                        ml: firstSize.ml,
-                                        price: firstSize.price,
-                                        image: item.image,
-                                      })
-                                    }
-                                  >
-                                    <ShoppingBag size={14} />
-                                    <span>Add to Bag</span>
-                                  </button>
-                                )}
+                                <button
+                                  type="button"
+                                  className="wishlist-add-btn"
+                                  onClick={() =>
+                                    onAddToCart({
+                                      id: `${item.id}-${firstSize.ml}`,
+                                      productId: item.id,
+                                      sku: item.sku,
+                                      slug: getProductSlug(item),
+                                      name: item.name,
+                                      ml: firstSize.ml,
+                                      price: firstSize.price,
+                                      image: item.image,
+                                      inStock: item.inStock !== false,
+                                    })
+                                  }
+                                >
+                                  <ShoppingBag size={14} />
+                                  <span>Add to Bag</span>
+                                </button>
                                 <button
                                   type="button"
                                   className="wishlist-remove-btn"

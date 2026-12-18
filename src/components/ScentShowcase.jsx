@@ -1,5 +1,11 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { Sparkles, ArrowRight } from "lucide-react";
+import {
+  getProductSlug,
+  resolveProductImage,
+  handleProductImageError,
+} from "../data/products";
 import "./ScentShowcase.css";
 
 const fadeUp = {
@@ -15,8 +21,29 @@ const fadeUp = {
   }),
 };
 
-export default function ScentShowcase({ steps, signature, onOpenQuiz }) {
+export default function ScentShowcase({
+  steps,
+  signature,
+  products = [],
+  currency = "SGD",
+  onOpenQuiz,
+}) {
   if (!steps || !signature) return null;
+
+  const spotlightProduct =
+    products.find((p) => /gn jasmine.*50ml/i.test(p.name)) ||
+    products.find((p) => /gn jasmine/i.test(p.name)) ||
+    products.find((p) => (p.category || "").toLowerCase() === "perfumes") ||
+    null;
+
+  const spotlightSlug = spotlightProduct ? getProductSlug(spotlightProduct) : "";
+  const spotlightImage = spotlightProduct
+    ? resolveProductImage(spotlightProduct)
+    : resolveProductImage(signature.image);
+  const spotlightTitle = spotlightProduct?.name || signature.name;
+  const spotlightTagline = spotlightProduct
+    ? `${spotlightProduct.scentFamily || signature.tagline} • ${spotlightProduct.ml || "50ML"} • ${currency} $${spotlightProduct.price}`
+    : signature.tagline;
 
   return (
     <section className="scent-showcase">
@@ -79,7 +106,23 @@ export default function ScentShowcase({ steps, signature, onOpenQuiz }) {
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="signature-img-box">
-              <img src={signature.image} alt={signature.name} loading="lazy" />
+              {spotlightSlug ? (
+                <Link to={`/product/${spotlightSlug}`} aria-label={spotlightTitle}>
+                  <img
+                    src={spotlightImage}
+                    alt={spotlightTitle}
+                    loading="lazy"
+                    onError={handleProductImageError}
+                  />
+                </Link>
+              ) : (
+                <img
+                  src={spotlightImage}
+                  alt={spotlightTitle}
+                  loading="lazy"
+                  onError={handleProductImageError}
+                />
+              )}
             </div>
 
             {signature.badges?.[0] && (
@@ -113,8 +156,28 @@ export default function ScentShowcase({ steps, signature, onOpenQuiz }) {
             variants={fadeUp}
           >
             <span className="eyebrow">SIGNATURE SPOTLIGHT</span>
-            <h2 className="section-title">{signature.name}</h2>
-            <p className="signature-tagline">{signature.tagline}</p>
+            <h2 className="section-title">
+              {spotlightSlug ? (
+                <Link
+                  to={`/product/${spotlightSlug}`}
+                  style={{ color: "inherit", textDecoration: "none" }}
+                >
+                  {spotlightTitle}
+                </Link>
+              ) : (
+                spotlightTitle
+              )}
+            </h2>
+            <p className="signature-tagline">{spotlightTagline}</p>
+
+            {spotlightSlug && (
+              <div style={{ marginTop: "1rem" }}>
+                <Link to={`/product/${spotlightSlug}`} className="btn-secondary">
+                  <span>View Signature Scent</span>
+                  <ArrowRight size={15} />
+                </Link>
+              </div>
+            )}
 
             <div className="notes-pyramid">
               <div className="note-row">

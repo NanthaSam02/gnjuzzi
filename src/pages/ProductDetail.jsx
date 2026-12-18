@@ -12,6 +12,12 @@ import {
   Heart,
 } from "lucide-react";
 import { findProductBySlug, getProductSlug } from "../utils/productSlug";
+import {
+  resolveProductImage,
+  handleProductImageError,
+  isVariantOutOfStock,
+  normalizeVariantSize,
+} from "../data/products";
 import "./ProductDetail.css";
 
 const DETAIL_TABS = [
@@ -29,8 +35,16 @@ function ProductDetailContent({
 }) {
   const sizes = product.sizes?.length
     ? product.sizes
-    : [{ ml: "50ML", price: 88 }];
-  const images = product.images?.length ? product.images : [product.image];
+    : [
+        {
+          ml: normalizeVariantSize(product.ml) || product.variation || "Standard",
+          price: product.price ?? 88,
+          inStock: product.inStock !== false,
+        },
+      ];
+  const images = product.images?.length
+    ? product.images.map((img) => resolveProductImage(img))
+    : [resolveProductImage(product)];
 
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
@@ -41,37 +55,57 @@ function ProductDetailContent({
 
   const currentSize = sizes[selectedSizeIdx] || sizes[0];
   const currentImage = images[selectedImageIdx] || images[0];
+  const outOfStock = isVariantOutOfStock(product, currentSize);
   const currency = catalog?.brand?.currency || "SGD";
 
-  const categorySlug =
-    product.category?.toLowerCase() === "diffuser" ? "diffuser" : "perfumes";
-  const categoryLabel =
-    product.category?.toLowerCase() === "diffuser" ? "DIFFUSER" : "PERFUMES";
+  const categorySlug = (product.category || "perfumes").toLowerCase();
+  const categoryLabel = categorySlug.replace(/-/g, " ").toUpperCase();
 
-  const eyebrow =
-    product.tag?.toLowerCase() === "niche"
-      ? "NICHE COLLECTION"
-      : `${(product.tag || "SIGNATURE").toUpperCase()} • ${
-          product.category?.toUpperCase() || "PERFUME"
-        }`;
+  const cleanScentFamily =
+    product.scentFamily && !/^not specified$/i.test(product.scentFamily)
+      ? product.scentFamily
+      : "";
+  const eyebrowLead =
+    cleanScentFamily ||
+    product.tag ||
+    (product.brand && product.brand !== "GN Juzzi" ? product.brand : "SIGNATURE");
+  const eyebrow = `${eyebrowLead.toUpperCase()} • ${categoryLabel}${
+    product.sku ? ` • ${product.sku}` : ""
+  }`;
 
   const topNote = product.notes?.[0] || "Bright Botanical Citrus";
   const heartNote = product.notes?.[1] || "Warm Floral Heart";
   const baseNote = product.notes?.[2] || "Velvet Woods & Musk";
 
+  const siblingVariations = (catalog?.products || []).filter(
+    (p) => p.baseName && p.baseName === product.baseName && p.variation
+  );
+
+  const seenRelatedBase = new Set([product.baseName || product.name]);
   const relatedProducts = (catalog?.products || [])
-    .filter((p) => p.id !== product.id && p.category !== "Diffuser")
+    .filter((p) => {
+      if (p.id === product.id) return false;
+      if ((p.category || "").toLowerCase() !== categorySlug) return false;
+      const key = p.baseName || p.name;
+      if (seenRelatedBase.has(key)) return false;
+      seenRelatedBase.add(key);
+      return true;
+    })
     .slice(0, 6);
 
   const handleAddToBag = () => {
+    if (outOfStock) return;
     onAddToCart({
       id: `${product.id}-${currentSize.ml}`,
       productId: product.id,
+      sku: product.sku,
+      slug: getProductSlug(product),
       name: product.name,
       ml: currentSize.ml,
-      price: currentSize.price,
+      price: currentSize.price ?? product.price,
       image: currentImage,
       qty: quantity,
+      inStock: !outOfStock,
     });
   };
 
@@ -104,7 +138,12 @@ function ProductDetailContent({
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="product-main-frame">
-                <img src={currentImage} alt={product.name} />
+                <img
+                  src={currentImage}
+                  alt={product.name}
+                  loading="lazy"
+                  onError={handleProductImageError}
+                />
               </div>
 
               {images.length > 1 && (
@@ -119,7 +158,12 @@ function ProductDetailContent({
                       onClick={() => setSelectedImageIdx(idx)}
                       aria-label={`View image ${idx + 1}`}
                     >
-                      <img src={imgSrc} alt={`${product.name} view ${idx + 1}`} />
+                      <img
+                        src={imgSrc}
+                        alt={`${product.name} view ${idx + 1}`}
+                        loading="lazy"
+                        onError={handleProductImageError}
+                      />
                     </button>
                   ))}
                 </div>
@@ -145,7 +189,31 @@ function ProductDetailContent({
                 </span>
               </div>
 
-              <p className="product-detail-desc">{product.description}</p>
+              <p className="product-detail-desc">
+                {product.description ||
+                  `Authentic ${product.brand || "GN Juzzi"} fragrance creation blended for lasting presence and daily wear.`}
+              </p>
+
+              {/* Sibling Variations (when Excel product has multiple variations) */}
+              {siblingVariations.length > 1 && (
+                <div className="product-option-block">
+                  <span className="product-option-label">Select Variation</span>
+                  <div className="product-size-pills" aria-label="Product variations">
+                    {siblingVariations.map((variant) => {
+                      const isCurrent = variant.id === product.id;
+                      return (
+                        <Link
+                          key={variant.id}
+                          to={`/product/${getProductSlug(variant)}`}
+                          className={`product-size-pill ${isCurrent ? "active" : ""}`}
+                        >
+                          {variant.variation}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Size Selector Pills */}
               <div className="product-option-block">
@@ -162,7 +230,7 @@ function ProductDetailContent({
                       }`}
                       onClick={() => setSelectedSizeIdx(idx)}
                     >
-                      {size.ml.toUpperCase()}
+                      {String(size.ml).toUpperCase()}
                     </button>
                   ))}
                 </div>
@@ -175,7 +243,7 @@ function ProductDetailContent({
                     type="button"
                     aria-label="Decrease quantity"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    disabled={quantity <= 1}
+                    disabled={quantity <= 1 || outOfStock}
                   >
                     <Minus size={15} />
                   </button>
@@ -184,6 +252,7 @@ function ProductDetailContent({
                     type="button"
                     aria-label="Increase quantity"
                     onClick={() => setQuantity((q) => q + 1)}
+                    disabled={outOfStock}
                   >
                     <Plus size={15} />
                   </button>
@@ -192,10 +261,11 @@ function ProductDetailContent({
                 <button
                   type="button"
                   className="product-add-bag-btn"
+                  disabled={outOfStock}
                   onClick={handleAddToBag}
                 >
                   <ShoppingBag size={17} />
-                  <span>ADD TO BAG</span>
+                  <span>{outOfStock ? "OUT OF STOCK" : "ADD TO BAG"}</span>
                 </button>
 
                 <button
@@ -333,8 +403,12 @@ function ProductDetailContent({
 
             <div className="related-grid">
               {relatedProducts.map((item, idx) => {
-                const firstSize = item.sizes?.[0];
+                const firstSize = item.sizes?.[0] || {
+                  ml: item.ml || item.variation || "Standard",
+                  price: item.price,
+                };
                 const slug = getProductSlug(item);
+                const imageUrl = resolveProductImage(item);
                 return (
                   <motion.article
                     key={item.id}
@@ -353,7 +427,12 @@ function ProductDetailContent({
                       className="related-card-media"
                       aria-label={item.name}
                     >
-                      <img src={item.image} alt={item.name} loading="lazy" />
+                      <img
+                        src={imageUrl}
+                        alt={item.name}
+                        loading="lazy"
+                        onError={handleProductImageError}
+                      />
                     </Link>
 
                     <div className="related-card-body">
@@ -362,14 +441,14 @@ function ProductDetailContent({
                       </Link>
                       {firstSize && (
                         <span className="related-card-size">
-                          {firstSize.ml.toUpperCase()}
+                          {String(firstSize.ml).toUpperCase()}
                         </span>
                       )}
 
                       {firstSize && (
                         <div className="related-card-footer">
                           <span className="related-card-price">
-                            {currency} ${firstSize.price}
+                            {currency} ${firstSize.price ?? item.price}
                           </span>
                           <button
                             type="button"
@@ -378,10 +457,13 @@ function ProductDetailContent({
                               onAddToCart({
                                 id: `${item.id}-${firstSize.ml}`,
                                 productId: item.id,
+                                sku: item.sku,
+                                slug,
                                 name: item.name,
                                 ml: firstSize.ml,
-                                price: firstSize.price,
-                                image: item.image,
+                                price: firstSize.price ?? item.price,
+                                image: imageUrl,
+                                inStock: item.inStock !== false,
                               })
                             }
                           >

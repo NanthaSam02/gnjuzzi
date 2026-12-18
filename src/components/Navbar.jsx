@@ -149,9 +149,23 @@ export default function Navbar({
                   <button
                     type="button"
                     className="gn-dropdown-link"
+                    onClick={() => goToPath("/shop/candle")}
+                  >
+                    Candle
+                  </button>
+                  <button
+                    type="button"
+                    className="gn-dropdown-link"
                     onClick={() => goToPath("/shop/gifts")}
                   >
                     Gifts
+                  </button>
+                  <button
+                    type="button"
+                    className="gn-dropdown-link"
+                    onClick={() => goToPath("/shop/accessories")}
+                  >
+                    Accessories
                   </button>
                 </div>
               )}

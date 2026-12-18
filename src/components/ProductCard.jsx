@@ -1,21 +1,35 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getProductSlug } from "../utils/productSlug";
+import {
+  resolveProductImage,
+  handleProductImageError,
+  isVariantOutOfStock,
+} from "../data/products";
 import "./ProductCard.css";
 
 export default function ProductCard({ product, currency, onAddToCart }) {
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const currentSize = product.sizes[selectedIdx];
+  const sizes = product.sizes?.length
+    ? product.sizes
+    : [{ ml: product.ml || product.variation || "Standard", price: product.price || 0, inStock: product.inStock }];
+  const currentSize = sizes[selectedIdx] || sizes[0];
   const productSlug = getProductSlug(product);
+  const imageUrl = resolveProductImage(product);
+  const outOfStock = isVariantOutOfStock(product, currentSize);
 
   const handleAdd = () => {
+    if (outOfStock) return;
     onAddToCart({
       id: `${product.id}-${currentSize.ml}`,
       productId: product.id,
+      sku: product.sku,
+      slug: productSlug,
       name: product.name,
       ml: currentSize.ml,
       price: currentSize.price,
-      image: product.image,
+      image: imageUrl,
+      inStock: !outOfStock,
     });
   };
 
@@ -27,12 +41,17 @@ export default function ProductCard({ product, currency, onAddToCart }) {
         aria-label={product.name}
       >
         {product.tag && <span className="product-tag">{product.tag}</span>}
-        <img src={product.image} alt={product.name} loading="lazy" />
+        <img
+          src={imageUrl}
+          alt={product.name}
+          loading="lazy"
+          onError={handleProductImageError}
+        />
       </Link>
 
       <div className="product-body">
         <div className="product-top">
-          <span className="product-cat">{product.category}</span>
+          <span className="product-cat">{product.scentFamily || product.category}</span>
           <span className="product-price">
             {currency} ${currentSize.price}
           </span>
@@ -44,7 +63,14 @@ export default function ProductCard({ product, currency, onAddToCart }) {
         <p className="product-desc">{product.description}</p>
 
         <div className="product-notes">
-          {product.notes.map((note) => (
+          {(product.notes?.length
+            ? product.notes
+            : (product.scentFamily || "")
+                .split(/,|&|\band\b/i)
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .slice(0, 3)
+          ).map((note) => (
             <span key={note} className="note-chip">
               {note}
             </span>
@@ -52,7 +78,7 @@ export default function ProductCard({ product, currency, onAddToCart }) {
         </div>
 
         <div className="size-row">
-          {product.sizes.map((s, idx) => (
+          {sizes.map((s, idx) => (
             <button
               key={s.ml}
               type="button"
@@ -64,8 +90,13 @@ export default function ProductCard({ product, currency, onAddToCart }) {
           ))}
         </div>
 
-        <button type="button" className="add-cart-btn" onClick={handleAdd}>
-          Add to Bag ({currentSize.ml})
+        <button
+          type="button"
+          className="add-cart-btn"
+          disabled={outOfStock}
+          onClick={handleAdd}
+        >
+          {outOfStock ? "Out of Stock" : `Add to Bag (${currentSize.ml})`}
         </button>
       </div>
     </article>
