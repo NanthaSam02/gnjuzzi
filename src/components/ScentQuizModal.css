@@ -10,7 +10,7 @@
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(520px, 92vw);
+  width: min(600px, 92vw);
   height: fit-content;
   max-height: 90vh;
   overflow-y: auto;
@@ -84,22 +84,103 @@
   margin-top: 0.45rem;
 }
 
+.quiz-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.15rem;
+}
+
 .quiz-result-card {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
-  margin-top: 1.25rem;
   padding: 0.9rem;
   border-radius: var(--radius-md);
   background: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
 }
 
+.quiz-result-thumb {
+  flex-shrink: 0;
+  display: block;
+}
+
 .quiz-result-card img {
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   border-radius: var(--radius-sm);
   object-fit: cover;
+  display: block;
+}
+
+.quiz-result-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.quiz-result-title-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.quiz-result-title-link h4 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.quiz-result-title-link:hover h4 {
+  color: var(--accent-gold-hover);
+}
+
+.quiz-result-price {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.quiz-card-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.6rem;
+}
+
+.quiz-view-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-gold-hover);
+  text-decoration: none;
+}
+
+.quiz-view-link:hover {
+  text-decoration: underline;
+}
+
+.quiz-card-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-dark);
+  color: #fbf9f5;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.quiz-card-add-btn:hover {
+  background: var(--accent-gold-hover);
+  color: #ffffff;
 }
 
 .quiz-notes-row {
