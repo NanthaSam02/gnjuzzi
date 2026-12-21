@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
@@ -13,6 +13,7 @@ import {
   payOrderInDb,
   placeOrderInDb,
   recordEnquiryInDb,
+  recordExternalPaidOrderInDb,
   resetDemoDb,
   toggleWishlistInDb,
   updateDb,
@@ -33,6 +34,7 @@ import Contact from "./pages/Contact";
 import Login from "./pages/Login";
 import Workshop from "./pages/Workshop";
 import Blog from "./pages/Blog";
+import OrderPlaced from "./pages/OrderPlaced";
 import "./App.css";
 
 function ScrollToTop() {
@@ -194,6 +196,11 @@ export default function App() {
     setIsCartOpen(false);
     showToast("Order placed & atelier points earned", null, null);
   };
+
+  const handleConfirmHitPayOrder = useCallback((payload) => {
+    const nextDb = recordExternalPaidOrderInDb(payload);
+    setDb(nextDb);
+  }, []);
 
   const handleRecordEnquiry = (enquiry) => {
     setDb(recordEnquiryInDb(enquiry));
@@ -393,6 +400,17 @@ export default function App() {
           }
         />
         <Route
+          path="/order-placed"
+          element={
+            <OrderPlaced
+              orders={db.orders}
+              currency={catalog?.brand?.currency || "SGD"}
+              onConfirmHitPayOrder={handleConfirmHitPayOrder}
+              onOpenCart={() => setIsCartOpen(true)}
+            />
+          }
+        />
+        <Route
           path="*"
           element={
             <Home
@@ -412,6 +430,8 @@ export default function App() {
         cart={cart}
         currency={catalog?.brand?.currency || "SGD"}
         whatsappNumber={catalog?.brand?.whatsapp || "6582146439"}
+        user={user}
+        addresses={db.addresses}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onPlaceOrder={handlePlaceOrder}

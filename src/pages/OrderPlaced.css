@@ -1,0 +1,218 @@
+.order-placed-page {
+  background: var(--bg-primary, #fbf9f5);
+  min-height: 70vh;
+  padding: clamp(3rem, 6vw, 5.5rem) 0;
+  display: flex;
+  align-items: center;
+}
+
+.order-placed-card {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid rgba(184, 140, 70, 0.3);
+  border-radius: 14px;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  text-align: center;
+  box-shadow: 0 22px 54px rgba(15, 36, 25, 0.07);
+}
+
+.order-placed-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  margin: 0 auto 1.25rem;
+  display: grid;
+  place-items: center;
+  background: #0f2419;
+  color: #e2be76;
+  border: 1px solid #b88c46;
+}
+
+.order-placed-badge.is-failed,
+.order-placed-badge.is-cancelled {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.order-placed-badge.is-pending,
+.order-placed-badge.is-pending_confirmation {
+  background: #f3ede2;
+  color: #0f2419;
+  border-color: #b88c46;
+}
+
+.order-status-alert {
+  max-width: 58ch;
+  margin: 0 auto 1.25rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.86rem;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+}
+
+.order-placed-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #b88c46;
+  margin-bottom: 0.65rem;
+}
+
+.order-placed-card h1 {
+  font-family: var(--font-heading, "Cormorant Garamond", serif);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  color: #0f2419;
+  margin-bottom: 0.75rem;
+}
+
+.order-placed-lead {
+  color: var(--text-secondary, #4a504d);
+  max-width: 58ch;
+  margin: 0 auto 1.75rem;
+  line-height: 1.65;
+  font-size: 0.96rem;
+}
+
+.order-placed-details {
+  text-align: left;
+  background: #fbf9f5;
+  border: 1px solid rgba(24, 26, 24, 0.1);
+  border-radius: 10px;
+  padding: 1.35rem;
+  margin-bottom: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.order-detail-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(24, 26, 24, 0.1);
+}
+
+.meta-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary, #5a605c);
+  margin-bottom: 0.25rem;
+}
+
+.order-detail-meta strong {
+  font-size: 0.96rem;
+  color: #0f2419;
+}
+
+.meta-status {
+  color: #8a6427 !important;
+}
+
+.meta-status.is-paid {
+  color: #166534 !important;
+}
+
+.meta-status.is-failed {
+  color: #b91c1c !important;
+}
+
+.order-summary-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0f2419;
+  margin-bottom: 0.45rem;
+}
+
+.order-customer-summary p {
+  font-size: 0.9rem;
+  color: #181a18;
+  line-height: 1.5;
+}
+
+.order-address-line {
+  color: var(--text-secondary, #4a504d) !important;
+  margin-top: 0.2rem;
+}
+
+.order-items-summary ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.order-items-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+  color: #181a18;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgba(24, 26, 24, 0.12);
+}
+
+.order-items-summary li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.order-placed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.btn-primary-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #0f2419;
+  color: #f3ede2;
+  border: 1px solid #b88c46;
+  padding: 0.85rem 1.55rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-primary-order:hover {
+  background: #173425;
+  transform: translateY(-1px);
+}
+
+.btn-secondary-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3ede2;
+  color: #0f2419;
+  border: 1px solid rgba(24, 26, 24, 0.16);
+  padding: 0.85rem 1.45rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-secondary-order:hover {
+  background: #ebe2d2;
+  border-color: #b88c46;
+}

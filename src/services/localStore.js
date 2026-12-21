@@ -459,6 +459,89 @@ export function payOrderInDb(orderId) {
   }));
 }
 
+export function clearCartInDb() {
+  return updateDb((db) => ({
+    ...db,
+    cart: [],
+  }));
+}
+
+export function recordExternalPaidOrderInDb({
+  reference,
+  customer,
+  items = [],
+  total = 0,
+  currency = "SGD",
+  status = "Paid (HitPay)",
+  clearCart = true,
+} = {}) {
+  if (!reference) return loadDb();
+  return updateDb((db) => {
+    const existing = (db.orders || []).find((order) => order.id === reference);
+    if (existing) {
+      return {
+        ...db,
+        cart: clearCart ? [] : db.cart,
+        orders: db.orders.map((order) =>
+          order.id === reference ? { ...order, status } : order
+        ),
+      };
+    }
+
+    const orderItems = Array.isArray(items) && items.length > 0 ? items : db.cart || [];
+    const resolvedTotal = Number(
+      total > 0
+        ? total
+        : orderItems.reduce(
+            (sum, item) => sum + Number(item.price ?? item.unitPrice ?? 0) * (item.qty || 1),
+            0
+          )
+    );
+    const earnedPoints = Math.max(10, Math.round(resolvedTotal));
+    const createdAt = new Date().toISOString();
+
+    const newOrder = {
+      id: reference,
+      date: createdAt,
+      status,
+      currency,
+      total: Number(resolvedTotal.toFixed(2)),
+      customer: customer || undefined,
+      items: orderItems.map((item) => ({
+        ...item,
+        price: Number(item.price ?? item.unitPrice ?? 0),
+      })),
+    };
+
+    const nextPoints = (db.rewards?.points || 0) + earnedPoints;
+    const nextTier =
+      nextPoints >= 600
+        ? "Reserve Atelier Patron"
+        : nextPoints >= 300
+        ? "Signature Member"
+        : "Botanical Atelier Member";
+
+    return {
+      ...db,
+      cart: clearCart ? [] : db.cart,
+      orders: [newOrder, ...(db.orders || [])],
+      rewards: {
+        points: nextPoints,
+        tier: nextTier,
+        history: [
+          {
+            id: `rw-${Date.now()}`,
+            label: `Order ${reference}`,
+            points: earnedPoints,
+            date: createdAt,
+          },
+          ...(db.rewards?.history || []),
+        ],
+      },
+    };
+  });
+}
+
 export function cancelOrderInDb(orderId) {
   return updateDb((db) => ({
     ...db,
