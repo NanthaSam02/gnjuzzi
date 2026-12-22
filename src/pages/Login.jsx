@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { getSeoForRoute } from "../seo";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   User,
@@ -1042,6 +1043,8 @@ export default function Login({
 }) {
   const { tab } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const seo = getSeoForRoute(pathname);
   const activeTab = ACCOUNT_TABS.some((t) => t.id === tab) ? tab : "profile";
   const currency = catalog?.brand?.currency || "SGD";
   const user = db.auth?.isAuthenticated ? db.auth.currentUser : null;
@@ -1053,7 +1056,7 @@ export default function Login({
         <section className="account-hero">
           <div className="container">
             <span className="account-eyebrow">GN JUZZI ATELIER ACCOUNT</span>
-            <h1>Welcome Back</h1>
+            <h1>{seo.h1}</h1>
             <p>
               {requestedLabel
                 ? `Sign in or create an account to view ${requestedLabel}.`
@@ -1089,9 +1092,10 @@ export default function Login({
           <span className="account-eyebrow">
             HOME  |  ACCOUNT  |  {activeTab.replace("-", " ").toUpperCase()}
           </span>
-          <h1>Hello, {user.name}</h1>
+          <h1>{seo.h1}</h1>
           <p>
-            {user.email} • {rewards.points} Atelier Points • {wishlistProducts.length} Saved Scents
+            Hello, {user.name} ({user.email}) • {rewards.points} Atelier Points •{" "}
+            {wishlistProducts.length} Saved Scents
           </p>
         </div>
       </section>

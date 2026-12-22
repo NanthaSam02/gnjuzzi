@@ -1,0 +1,87 @@
+.gn-faq-section {
+  padding: 4rem 0;
+  background: var(--bg-primary, #fbf9f5);
+}
+
+.gn-faq-section.is-compact {
+  padding: 2rem 0 0.5rem;
+  background: transparent;
+}
+
+.gn-faq-header {
+  margin-bottom: 1.5rem;
+}
+
+.gn-faq-eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-gold-hover, #9e7432);
+  margin-bottom: 0.35rem;
+}
+
+.gn-faq-title {
+  font-family: var(--font-display, "Cormorant Garamond", serif);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  color: var(--text-primary, #181a18);
+  font-weight: 600;
+}
+
+.gn-faq-section.is-compact .gn-faq-title {
+  font-size: 1.65rem;
+}
+
+.gn-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.gn-faq-item {
+  background: #ffffff;
+  border: 1px solid rgba(24, 26, 24, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.gn-faq-item.is-open {
+  border-color: rgba(184, 140, 70, 0.55);
+}
+
+.gn-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  text-align: left;
+  color: var(--text-primary, #181a18);
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.gn-faq-chevron {
+  flex-shrink: 0;
+  color: var(--accent-gold-hover, #9e7432);
+  transition: transform 0.22s ease;
+}
+
+.gn-faq-chevron.rotated {
+  transform: rotate(180deg);
+}
+
+.gn-faq-panel {
+  padding: 0 1.2rem 1.05rem;
+  border-top: 1px dashed rgba(24, 26, 24, 0.08);
+}
+
+.gn-faq-panel p {
+  padding-top: 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: var(--text-secondary, #575852);
+}

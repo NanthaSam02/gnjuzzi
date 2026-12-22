@@ -1,6 +1,9 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { getSeoForRoute } from "../seo";
+import FaqSection from "../components/FaqSection";
+import { getFaqsForRoute } from "../data/seoFaqs";
 import "./About.css";
 
 const DIFFERENCE_PILLARS = [
@@ -45,6 +48,7 @@ const fadeUp = {
 };
 
 export default function About() {
+  const seo = getSeoForRoute("/about");
   return (
     <main className="about-page">
       {/* 1. Intro & Wide Craft Visual */}
@@ -57,10 +61,7 @@ export default function About() {
             variants={fadeUp}
           >
             <span className="about-eyebrow">WELCOME TO GN JUZZI PERFUMERIES</span>
-            <h1 className="about-hero-title">
-              Where luxury fragrances and cosmetics meet unrivaled quality and
-              sophistication.
-            </h1>
+            <h1 className="about-hero-title">{seo.h1}</h1>
           </motion.div>
 
           <motion.div
@@ -179,6 +180,12 @@ export default function About() {
           </div>
         </div>
       </section>
+
+      <FaqSection
+        items={getFaqsForRoute("/about")}
+        eyebrow="ATELIER QUESTIONS"
+        title="About GN Juzzi Perfumeries"
+      />
     </main>
   );
 }

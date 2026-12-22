@@ -18,6 +18,10 @@ import {
   isVariantOutOfStock,
   normalizeVariantSize,
 } from "../data/products";
+import SEO from "../components/SEO";
+import FaqSection from "../components/FaqSection";
+import { getProductFaqs } from "../data/seoFaqs";
+import { getSeoForRoute, SEO_DEFAULTS } from "../seo";
 import "./ProductDetail.css";
 
 const DETAIL_TABS = [
@@ -109,8 +113,49 @@ function ProductDetailContent({
     });
   };
 
+  const productFaqs = getProductFaqs(product, currentSize, currency, outOfStock);
+  const productSlugValue = getProductSlug(product);
+  const productBreadcrumbs = [
+    { name: "Home", item: `${SEO_DEFAULTS.siteUrl}/` },
+    { name: "Products", item: `${SEO_DEFAULTS.siteUrl}/shop` },
+    {
+      name: categorySlug.replace(/-/g, " "),
+      item: `${SEO_DEFAULTS.siteUrl}/shop/${categorySlug}`,
+    },
+    {
+      name: product.name,
+      item: `${SEO_DEFAULTS.siteUrl}/product/${productSlugValue}`,
+    },
+  ];
+  const productDescription = (
+    product.description ||
+    `Shop ${product.name} (${currentSize.ml || "Signature"}) by ${product.brand || "GN Juzzi Perfumeries"} in Singapore. Authentic artisanal perfume crafted for lasting wear.`
+  ).slice(0, 160);
+
   return (
     <main className="product-detail-page">
+      <SEO
+        title={`${product.name} | GN Juzzi Perfumeries Singapore`}
+        description={productDescription}
+        keywords={`${product.name}, ${product.brand || "GN Juzzi"}, ${product.category || "Perfumes"}, ${cleanScentFamily || "Artisanal Fragrance"}, buy perfume Singapore`}
+        h1={product.name}
+        ogImage={currentImage}
+        ogType="product"
+        breadcrumbs={productBreadcrumbs}
+        productSchema={{
+          id: product.id,
+          sku: product.sku,
+          name: product.name,
+          image: currentImage,
+          description: productDescription,
+          brand: product.brand || "GN Juzzi Perfumeries",
+          category: product.category || "Perfumes",
+          currency,
+          price: currentSize.price ?? product.price,
+          inStock: !outOfStock,
+        }}
+        faqItems={productFaqs}
+      />
       {/* Breadcrumb Bar */}
       <div className="container product-breadcrumb-wrap">
         <nav className="product-breadcrumb" aria-label="Breadcrumb">
@@ -378,10 +423,51 @@ function ProductDetailContent({
                   )}
                 </AnimatePresence>
               </div>
+
+              {/* Scannable Specs Grid for AEO / Quick Reference */}
+              <dl className="product-quick-specs" aria-label="Fragrance specifications">
+                <div>
+                  <dt>House / Brand</dt>
+                  <dd>{product.brand || "GN Juzzi"}</dd>
+                </div>
+                <div>
+                  <dt>Category</dt>
+                  <dd>{categoryLabel}</dd>
+                </div>
+                <div>
+                  <dt>Selected Size</dt>
+                  <dd>{String(currentSize.ml || "Standard").toUpperCase()}</dd>
+                </div>
+                {cleanScentFamily && (
+                  <div>
+                    <dt>Scent Family</dt>
+                    <dd>{cleanScentFamily}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Availability</dt>
+                  <dd>{outOfStock ? "Out of Stock" : "In Stock (Singapore)"}</dd>
+                </div>
+                <div>
+                  <dt>SKU</dt>
+                  <dd>{product.sku || product.id}</dd>
+                </div>
+              </dl>
             </motion.div>
           </div>
         </div>
       </section>
+
+      <div className="section-divider" aria-hidden="true" />
+
+      <div className="container">
+        <FaqSection
+          items={productFaqs}
+          eyebrow="PRODUCT QUESTIONS"
+          title="Fragrance Care, Availability & Delivery"
+          compact
+        />
+      </div>
 
       <div className="section-divider" aria-hidden="true" />
 
@@ -497,11 +583,17 @@ export default function ProductDetail({
   const product = findProductBySlug(catalog.products || [], productSlug);
 
   if (!product) {
+    const notFoundSeo = getSeoForRoute("/product/:productSlug");
     return (
       <main className="product-detail-page">
+        <SEO
+          title="Fragrance Not Found | GN Juzzi Perfumeries"
+          description={notFoundSeo.description}
+          robots="noindex, nofollow"
+        />
         <div className="container product-not-found">
           <span className="product-detail-eyebrow">FRAGRANCE NOT FOUND</span>
-          <h1>We could not find that scent</h1>
+          <h1>{notFoundSeo.h1}</h1>
           <p>
             Explore our full collection of small-batch artisanal perfumes and
             signature creations.

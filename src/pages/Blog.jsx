@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, ChevronDown } from "lucide-react";
+import { getSeoForRoute } from "../seo";
 import "./Blog.css";
 
 const BLOG_BANNER_IMAGE =
@@ -76,6 +77,8 @@ const BLOG_POSTS = [
 ];
 
 export default function Blog() {
+  const { pathname } = useLocation();
+  const seo = getSeoForRoute(pathname);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("");
   const [expandedId, setExpandedId] = useState(BLOG_POSTS[0].id);
@@ -127,7 +130,7 @@ export default function Blog() {
             <span aria-hidden="true">|</span>
             <span>NEWS &amp; BLOGS</span>
           </nav>
-          <h1>News &amp; Blogs</h1>
+          <h1>{seo.h1}</h1>
           <p className="blog-desc">
             Stories from our Singapore perfumery studio—exploring botanical
             ingredients, scent-layering rituals, and heritage inspirations.

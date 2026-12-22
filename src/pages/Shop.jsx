@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { getProductSlug } from "../utils/productSlug";
+import { getSeoForRoute } from "../seo";
 import {
   resolveProductImage,
   handleProductImageError,
@@ -714,6 +715,8 @@ function BrandPerfumesBody() {
 
 export default function Shop({ catalog, onAddToCart, defaultCategory = "all" }) {
   const { categorySlug, brandSlug } = useParams();
+  const { pathname } = useLocation();
+  const seo = getSeoForRoute(pathname);
   const normalizedBrandSlug = normalizeToken(brandSlug);
   const activeSlug = (categorySlug || defaultCategory || "all").toLowerCase();
   const normalizedSlug = activeSlug === "diffusers" ? "diffuser" : activeSlug;
@@ -762,7 +765,7 @@ export default function Shop({ catalog, onAddToCart, defaultCategory = "all" }) 
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         >
           <p className="shop-exact-breadcrumb">{meta.breadcrumb}</p>
-          <h1>{meta.title}</h1>
+          <h1>{seo.h1 || meta.title}</h1>
           <p className="shop-exact-desc">{meta.description}</p>
         </motion.div>
       </section>

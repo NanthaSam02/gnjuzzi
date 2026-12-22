@@ -20,6 +20,8 @@ import {
 } from "./services/localStore";
 import AnnouncementBar from "./components/AnnouncementBar";
 import Navbar from "./components/Navbar";
+import SEO from "./components/SEO";
+import { getFaqsForRoute } from "./data/seoFaqs";
 import FullMenuDrawer from "./components/FullMenuDrawer";
 import CartDrawer from "./components/CartDrawer";
 import ScentQuizModal from "./components/ScentQuizModal";
@@ -35,7 +37,15 @@ import Login from "./pages/Login";
 import Workshop from "./pages/Workshop";
 import Blog from "./pages/Blog";
 import OrderPlaced from "./pages/OrderPlaced";
+import CartRoute from "./pages/CartRoute";
 import "./App.css";
+
+function SeoRouteSync() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith("/product/")) return null;
+  const faqItems = getFaqsForRoute(pathname);
+  return <SEO faqItems={faqItems} />;
+}
 
 function ScrollToTop() {
   const { pathname, search, hash } = useLocation();
@@ -231,6 +241,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <SeoRouteSync />
       <ScrollToTop />
       <AnnouncementBar />
       <Navbar
@@ -396,6 +407,26 @@ export default function App() {
               catalog={catalog}
               onAddToCart={handleAddToCart}
               defaultCategory="diffuser"
+            />
+          }
+        />
+        <Route
+          path="/cart"
+          element={
+            <CartRoute
+              mode="cart"
+              cartCount={totalItems}
+              onOpenCart={() => setIsCartOpen(true)}
+            />
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <CartRoute
+              mode="checkout"
+              cartCount={totalItems}
+              onOpenCart={() => setIsCartOpen(true)}
             />
           }
         />

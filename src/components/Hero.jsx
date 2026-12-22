@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import HERO_BANNERS, { HERO_AUTOPLAY_MS } from "../data/heroBanners";
 import { handleProductImageError } from "../data/products";
+import { getSeoForRoute } from "../seo";
 import "./Hero.css";
 
 const SWIPE_THRESHOLD_PX = 40;
@@ -62,7 +63,20 @@ export default function Hero({ data, banners = HERO_BANNERS }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [resetTick, setResetTick] = useState(0);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 768px)").matches
+      : false
+  );
   const pointerStartXRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mq = window.matchMedia("(max-width: 768px)");
+    const onChange = (e) => setIsMobileViewport(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const slideCount = slides.length;
   const safeIndex = slideCount > 0 ? currentIndex % slideCount : 0;
@@ -137,6 +151,9 @@ export default function Hero({ data, banners = HERO_BANNERS }) {
   if (slideCount === 0) return null;
 
   const activeSlide = slides[safeIndex];
+  const homeSeoH1 = getSeoForRoute("/").h1;
+  const desktopUsesH1 = safeIndex === 0 && !isMobileViewport;
+  const mobileUsesH1 = safeIndex === 0 && isMobileViewport;
 
   return (
     <section
@@ -146,6 +163,7 @@ export default function Hero({ data, banners = HERO_BANNERS }) {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
+      {safeIndex > 0 && <h1 className="sr-only">{homeSeoH1}</h1>}
       <div className="container">
         <div
           className="hero-carousel-stage"
@@ -194,11 +212,16 @@ export default function Hero({ data, banners = HERO_BANNERS }) {
                     <span>{activeSlide.badge}</span>
                   </motion.span>
                 )}
-                {activeSlide.title && (
-                  <motion.h1 className="hero-overlay-title" variants={textStaggerItem}>
-                    {activeSlide.title}
-                  </motion.h1>
-                )}
+                {activeSlide.title &&
+                  (desktopUsesH1 ? (
+                    <motion.h1 className="hero-overlay-title" variants={textStaggerItem}>
+                      {homeSeoH1}
+                    </motion.h1>
+                  ) : (
+                    <motion.h2 className="hero-overlay-title" variants={textStaggerItem}>
+                      {activeSlide.title}
+                    </motion.h2>
+                  ))}
               </div>
 
               <motion.div className="hero-actions" variants={textStaggerItem}>
@@ -281,11 +304,16 @@ export default function Hero({ data, banners = HERO_BANNERS }) {
                 <span>{activeSlide.badge}</span>
               </motion.span>
             )}
-            {activeSlide.title && (
-              <motion.h1 className="hero-mobile-title" variants={textStaggerItem}>
-                {activeSlide.title}
-              </motion.h1>
-            )}
+            {activeSlide.title &&
+              (mobileUsesH1 ? (
+                <motion.h1 className="hero-mobile-title" variants={textStaggerItem}>
+                  {homeSeoH1}
+                </motion.h1>
+              ) : (
+                <motion.h2 className="hero-mobile-title" variants={textStaggerItem}>
+                  {activeSlide.title}
+                </motion.h2>
+              ))}
             {activeSlide.subtitle && (
               <motion.p className="hero-mobile-subtext" variants={textStaggerItem}>
                 {activeSlide.subtitle}

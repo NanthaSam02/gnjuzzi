@@ -1,0 +1,53 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-placed
+Disallow: /login
+Disallow: /account
+Disallow: /account/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-placed
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-placed
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-placed
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-placed
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-placed
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-placed
+
+Sitemap: https://gnjuzzi.vercel.app/sitemap.xml

@@ -16,6 +16,7 @@ import {
   PAYMENT_API_ROUTES,
   PENDING_CHECKOUT_STORAGE_KEY,
 } from "../config/paymentConfig";
+import { getSeoForRoute } from "../seo";
 import "./OrderPlaced.css";
 
 const FAILED_HINT_STATUSES = new Set([
@@ -312,10 +313,11 @@ export default function OrderPlaced({
           </div>
 
           <span className="order-placed-eyebrow">GN JUZZI PERFUMERIES • PAYMENT STATUS</span>
+          <h1 className="order-placed-title">{getSeoForRoute("/order-placed").h1}</h1>
 
           {outcome === "paid" && (
             <>
-              <h1>Payment Confirmed</h1>
+              <h2 className="order-status-heading">Payment Confirmed</h2>
               <p className="order-placed-lead">
                 Thank you for ordering with GN Juzzi Perfumeries. Reference{" "}
                 <strong>{activeOrder?.reference}</strong> is verified paid, and a{" "}
@@ -327,7 +329,7 @@ export default function OrderPlaced({
 
           {outcome === "failed" && (
             <>
-              <h1>Payment failed. Please pay again.</h1>
+              <h2 className="order-status-heading">Payment failed. Please pay again.</h2>
               <p className="order-placed-lead">
                 No payment was captured for reference{" "}
                 <strong>{activeOrder?.reference || "pending checkout"}</strong>, and no invoice was
@@ -338,7 +340,7 @@ export default function OrderPlaced({
 
           {outcome === "pending" && (
             <>
-              <h1>Verifying your payment...</h1>
+              <h2 className="order-status-heading">Verifying your payment...</h2>
               <p className="order-placed-lead">
                 We are waiting for HitPay&apos;s signed server confirmation for reference{" "}
                 <strong>{activeOrder?.reference}</strong>. Your PDF invoice will be emailed as soon
@@ -349,7 +351,7 @@ export default function OrderPlaced({
 
           {outcome === "latest_order" && (
             <>
-              <h1>Your Recent Atelier Order</h1>
+              <h2 className="order-status-heading">Your Recent Atelier Order</h2>
               <p className="order-placed-lead">
                 Here are the details of your latest recorded order in GN Juzzi Perfumeries.
               </p>
@@ -358,7 +360,7 @@ export default function OrderPlaced({
 
           {outcome === "empty" && (
             <>
-              <h1>Order Confirmation Desk</h1>
+              <h2 className="order-status-heading">Order Confirmation Desk</h2>
               <p className="order-placed-lead">
                 No active order reference was detected in this URL. Browse our fragrance collection
                 or view your account order history below.

@@ -1,0 +1,54 @@
+# GN Juzzi Perfumeries — Extended Storefront & AEO Knowledge Base
+
+> Author / Publisher: Plot Creations | Canonical Site: https://gnjuzzi.vercel.app
+
+## 1. Brand Identity & Craft Philosophy
+
+GN Juzzi Perfumeries Pte Ltd is a Singapore-based bespoke fragrance atelier situated near historic Kampong Glam at 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638. We specialize in long-lasting fragrances balanced for humid tropical weather, pairing alcohol-free traditional roll-on attars, smoky oudhs, crisp florals, and modern Eau de Parfum formulations.
+
+## 2. Storefront Navigation & Brand Collections
+
+- **Home**: https://gnjuzzi.vercel.app/
+- **Full Catalog**: https://gnjuzzi.vercel.app/shop
+- **Category Views**:
+  - Perfumes: https://gnjuzzi.vercel.app/shop/perfumes
+  - Brand Perfumes: https://gnjuzzi.vercel.app/shop/brand-perfumes
+  - Niche Perfumes: https://gnjuzzi.vercel.app/shop/niche-perfumes
+  - Diffuser & Bakhoor: https://gnjuzzi.vercel.app/shop/diffuser
+  - Candle (Coming Soon): https://gnjuzzi.vercel.app/shop/candle
+  - Room Spray: https://gnjuzzi.vercel.app/shop/room-spray
+  - Gifts & Combos: https://gnjuzzi.vercel.app/shop/gifts
+  - Accessories: https://gnjuzzi.vercel.app/shop/accessories
+  - Promotions: https://gnjuzzi.vercel.app/promotions
+- **Partner Brand Pages**:
+  - Ahsan (14 items): https://gnjuzzi.vercel.app/shop/brands/ahsan
+  - Ajmal (5 items): https://gnjuzzi.vercel.app/shop/brands/ajmal
+  - Al-Rehab (2 items): https://gnjuzzi.vercel.app/shop/brands/al-rehab
+  - Armaf: https://gnjuzzi.vercel.app/shop/brands/armaf
+  - Brut: https://gnjuzzi.vercel.app/shop/brands/brut
+  - GN Fragrance: https://gnjuzzi.vercel.app/shop/brands/gn-fragrance
+  - Jass (3 items): https://gnjuzzi.vercel.app/shop/brands/jass
+  - Lattafa (25 items): https://gnjuzzi.vercel.app/shop/brands/lattafa
+  - Rasasi (2 items): https://gnjuzzi.vercel.app/shop/brands/rasasi
+
+## 3. Policies, Payment & Delivery Summary
+
+- **Checkout Security**: Payment amounts are recomputed server-side from catalog files before creating HitPay payment requests.
+- **Automated PDF Invoices**: Issued and emailed to both customer and store owner only upon verified `completed` / `succeeded` / `paid` HitPay webhook status.
+- **Local Delivery Policy**: Complimentary courier delivery across Singapore on orders above SGD $120. Self-collection is available from the Song Lin Building studio.
+- **Custom & Corporate Orders**: Custom scent engraving, event favors, bulk attar oils, and wholesale supply enquiries can be submitted via https://gnjuzzi.vercel.app/contact/wholesale-enquiries or WhatsApp (`+65 8214 6439`).
+- **Social Handles**: Linked as Instagram (`https://www.instagram.com/`) and TikTok (`https://www.tiktok.com/`) in site footer (`[Exact handle URLs pending verification]`).
+
+## 4. Frequently Asked Questions (Direct Q&A)
+
+**Q: Does GN Juzzi Perfumeries sell alcohol-free perfumes and attars?**
+Yes. GN Juzzi carries concentrated, alcohol-free roll-on attar oils (such as GN Kasthoori 8ML and heritage Ahsan/Al-Rehab oils) alongside traditional Eau de Parfum and Eau de Toilette sprays.
+
+**Q: How long do GN Juzzi fragrances last in Singapore's tropical humidity?**
+Our artisanal perfumes and concentrated attars are blended for 6 to 8+ hours of skin projection in warm, humid climates, pairing radiant citrus or floral openings with rich oud, amber, sandalwood, and musk base notes.
+
+**Q: Do you offer free delivery in Singapore?**
+Yes. Orders above SGD $120 qualify for complimentary courier delivery in Singapore, or customers may pick up orders directly at 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638.
+
+**Q: How can I order custom wedding favors, corporate gifts, or wholesale fragrances?**
+Visit https://gnjuzzi.vercel.app/contact/wholesale-enquiries or message our concierge via WhatsApp at +65 8214 6439 for bespoke engraving, bulk attar orders, and curated event sets.

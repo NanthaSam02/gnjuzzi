@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Send, CheckCircle2 } from "lucide-react";
+import { getSeoForRoute } from "../seo";
+import FaqSection from "../components/FaqSection";
+import { getFaqsForRoute } from "../data/seoFaqs";
 import "./Contact.css";
 
 const MAP_EMBED_URL =
@@ -198,6 +201,8 @@ function InquiryForm({ initialSubject, targetEmail, onRecordEnquiry }) {
 
 export default function Contact({ catalog, onRecordEnquiry }) {
   const { topic } = useParams();
+  const { pathname } = useLocation();
+  const seo = getSeoForRoute(pathname);
   const initialSubject = getInitialSubject(topic);
 
   const brand = catalog?.brand || {
@@ -221,7 +226,7 @@ export default function Contact({ catalog, onRecordEnquiry }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
           >
-            Contact Us
+            {seo.h1}
           </motion.h1>
           <p>
             Have questions or inquiries? Reach out to us for personalised assistance
@@ -310,6 +315,12 @@ export default function Contact({ catalog, onRecordEnquiry }) {
           </div>
         </div>
       </section>
+
+      <FaqSection
+        items={getFaqsForRoute("/contact")}
+        eyebrow="ENQUIRIES & SHIPPING"
+        title="Ordering, Wholesale & Studio Support"
+      />
     </main>
   );
 }

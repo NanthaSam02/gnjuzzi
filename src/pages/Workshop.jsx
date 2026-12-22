@@ -1,11 +1,14 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
+import { getSeoForRoute } from "../seo";
 import "./Workshop.css";
 
 const WORKSHOP_BANNER_IMAGE =
   "https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=1600&q=80";
 
 export default function Workshop() {
+  const { pathname } = useLocation();
+  const seo = getSeoForRoute(pathname);
   return (
     <main className="workshop-page">
       {/* Top Hero Banner */}
@@ -28,7 +31,7 @@ export default function Workshop() {
             <span aria-hidden="true">|</span>
             <span>WORKSHOP</span>
           </nav>
-          <h1>Workshop</h1>
+          <h1>{seo.h1}</h1>
           <p className="workshop-desc">
             Dive into our workshop: hands-on, interactive, and transformative.
             Gain practical skills, foster creativity, and leave inspired for your

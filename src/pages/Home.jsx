@@ -6,6 +6,8 @@ import ProductCard from "../components/ProductCard";
 import ScentShowcase from "../components/ScentShowcase";
 import JuraCollection from "../components/JuraCollection";
 import CustomInquiry from "../components/CustomInquiry";
+import FaqSection from "../components/FaqSection";
+import { getFaqsForRoute } from "../data/seoFaqs";
 
 const CATEGORY_CARDS = [
   { slug: "perfumes", label: "Perfumes", subtitle: "EDP, EDT & Attar Oils" },
@@ -283,6 +285,13 @@ export default function Home({ catalog, onAddToCart, onOpenQuiz }) {
 
       <div className="section-divider" aria-hidden="true" />
       <CustomInquiry brand={catalog.brand} />
+
+      <div className="section-divider" aria-hidden="true" />
+      <FaqSection
+        items={getFaqsForRoute("/")}
+        eyebrow="FREQUENTLY ASKED QUESTIONS"
+        title="Fragrance, Attar & Singapore Delivery Guide"
+      />
     </main>
   );
 }
