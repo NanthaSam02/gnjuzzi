@@ -50,4 +50,11 @@ Disallow: /checkout
 Disallow: /cart
 Disallow: /order-placed
 
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-placed
+
 Sitemap: https://gnjuzzi.vercel.app/sitemap.xml

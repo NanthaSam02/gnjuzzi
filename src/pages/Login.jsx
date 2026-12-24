@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { getProductSlug } from "../utils/productSlug";
+import { handleProductImageError, resolveProductImage } from "../data/products";
 import "./Login.css";
 
 const ACCOUNT_TABS = [
@@ -998,7 +999,13 @@ function OrderHistoryPanel({ orders, currency, onPayOrder, onCancelOrder }) {
               <div className="order-modal-items">
                 {activeOrderModal.items.map((item) => (
                   <div key={`${activeOrderModal.id}-${item.id}`} className="order-modal-item">
-                    {item.image && <img src={item.image} alt={item.name} />}
+                    {item.image && (
+                      <img
+                        src={resolveProductImage(item.image)}
+                        alt={item.name}
+                        onError={handleProductImageError}
+                      />
+                    )}
                     <div className="order-modal-item-info">
                       <strong>{item.name}</strong>
                       <span>
@@ -1206,10 +1213,16 @@ export default function Login({
                           ml: item.ml || item.variation || "Standard",
                           price: item.price || 0,
                         };
+                        const primaryImg = resolveProductImage(item);
                         return (
                           <div key={item.id} className="wishlist-item-card">
                             <Link to={`/product/${getProductSlug(item)}`}>
-                              <img src={item.image} alt={item.name} />
+                              <img
+                                src={primaryImg}
+                                alt={item.name}
+                                loading="lazy"
+                                onError={handleProductImageError}
+                              />
                             </Link>
                             <div className="wishlist-item-info">
                               <Link to={`/product/${getProductSlug(item)}`}>
@@ -1231,7 +1244,7 @@ export default function Login({
                                       name: item.name,
                                       ml: firstSize.ml,
                                       price: firstSize.price,
-                                      image: item.image,
+                                      image: primaryImg,
                                       inStock: item.inStock !== false,
                                     })
                                   }

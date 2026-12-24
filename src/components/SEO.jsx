@@ -65,18 +65,22 @@ function buildSchemaEntries({
 }) {
   const schemas = [];
 
-  // 1. Organization Schema
+  // 1. Organization / LocalBusiness Schema
   schemas.push({
     key: "organization",
     data: {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "GN Juzzi Perfumeries",
+      "@type": ["Organization", "LocalBusiness"],
+      name: "GN Juzzi Perfumeries Pte Ltd",
+      alternateName: "GN Juzzi Perfumeries",
       legalName: "GN Juzzi Perfumeries Pte Ltd",
       url: SEO_DEFAULTS.siteUrl,
       logo: `${SEO_DEFAULTS.siteUrl}/favicon.svg`,
+      image: SEO_DEFAULTS.defaultOgImage,
       telephone: "+65 8214 6439",
       email: "hello@gnjuzzi.com.sg",
+      priceRange: "$$",
+      currenciesAccepted: "SGD",
       address: {
         "@type": "PostalAddress",
         streetAddress: "1 Syed Alwi Rd, #05-01 Song Lin Building",
@@ -87,6 +91,7 @@ function buildSchemaEntries({
       contactPoint: {
         "@type": "ContactPoint",
         telephone: "+65 8214 6439",
+        email: "hello@gnjuzzi.com.sg",
         contactType: "customer service",
         availableLanguage: ["English"],
       },
@@ -135,16 +140,50 @@ function buildSchemaEntries({
 
   // 4. Product + Offer Schema (on product detail pages)
   if (productSchema && productSchema.name) {
+    const rawImageList = Array.isArray(productSchema.images) && productSchema.images.length > 0
+      ? productSchema.images
+      : productSchema.image
+      ? [productSchema.image]
+      : [resolved.ogImage];
+    const resolvedImages = rawImageList.map((img) => {
+      const clean = String(img || "").trim();
+      if (!clean) return resolved.ogImage;
+      return /^https?:\/\//i.test(clean)
+        ? clean
+        : `${SEO_DEFAULTS.siteUrl}${clean.startsWith("/") ? clean : `/${clean}`}`;
+    });
+
+    const additionalProperties = [];
+    if (productSchema.scentFamily) {
+      additionalProperties.push({
+        "@type": "PropertyValue",
+        name: "Scent Family",
+        value: productSchema.scentFamily,
+      });
+    }
+    if (productSchema.ml) {
+      additionalProperties.push({
+        "@type": "PropertyValue",
+        name: "Volume",
+        value: productSchema.ml,
+      });
+    }
+
     schemas.push({
       key: "product",
       data: {
         "@context": "https://schema.org",
         "@type": "Product",
         name: productSchema.name,
-        image: productSchema.image ? [productSchema.image] : [resolved.ogImage],
+        image: resolvedImages,
         description: productSchema.description || resolved.description,
         sku: productSchema.sku || productSchema.id || undefined,
-        category: productSchema.category || "Perfumes",
+        category: productSchema.scentFamily
+          ? `${productSchema.category || "Perfumes"} - ${productSchema.scentFamily}`
+          : productSchema.category || "Perfumes",
+        ...(additionalProperties.length > 0
+          ? { additionalProperty: additionalProperties }
+          : {}),
         brand: {
           "@type": "Brand",
           name: productSchema.brand || "GN Juzzi Perfumeries",
@@ -159,7 +198,7 @@ function buildSchemaEntries({
             : "https://schema.org/OutOfStock",
           seller: {
             "@type": "Organization",
-            name: "GN Juzzi Perfumeries",
+            name: "GN Juzzi Perfumeries Pte Ltd",
           },
         },
       },

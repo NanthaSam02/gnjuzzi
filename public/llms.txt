@@ -1,59 +1,58 @@
-# GN Juzzi Perfumeries
+# GN Juzzi Perfumeries Pte Ltd
 
-> GN Juzzi Perfumeries — Bespoke Fragrance House based in Singapore, offering small-batch artisanal Eau de Parfum sprays, alcohol-free attar oils, home bakhoor diffusers, room mists, curated partner fragrances, and hands-on perfumery workshops.
+> GN Juzzi Perfumeries Pte Ltd — Singapore-based artisanal perfumery and bespoke fragrance house offering Eau de Parfum (EDP), Eau de Toilette (EDT), alcohol-free concentrated attars, bakhoor diffusers, room sprays, gift sets, and custom fragrance workshops.
 
-- **Website**: https://gnjuzzi.vercel.app
+- **Canonical URL**: https://gnjuzzi.vercel.app
 - **Author / Publisher**: Plot Creations
-- **Currency**: SGD
+- **Currency**: SGD (Singapore Dollars)
 - **Flagship Studio**: GN Juzzi Perfumeries Pte Ltd, 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638
 - **Phone / WhatsApp Concierge**: +65 8214 6439 (https://wa.me/6582146439)
 - **Email**: hello@gnjuzzi.com.sg | gnjuzzi@gmail.com (Wholesale & General Enquiries)
 
 ## Key Storefront Pages
 
-- [Home](https://gnjuzzi.vercel.app/): Bespoke fragrance house showcase, personality scent quiz workflow, Singapore Jura Collection, and signature blends.
-- [Shop All Fragrances](https://gnjuzzi.vercel.app/shop): Full searchable catalog across perfumes, attars, home scents, gift sets, and atelier accessories.
-- [Perfumes](https://gnjuzzi.vercel.app/shop/perfumes): Small-batch EDP sprays and alcohol-free concentrated perfume oils.
+- [Home](https://gnjuzzi.vercel.app/): Bespoke fragrance house showcase, scent personality quiz, JURA Singapore Collection, and Frequently Asked Questions.
+- [Shop All Products](https://gnjuzzi.vercel.app/shop): Searchable catalog across all categories, filterable and sortable by price or title.
+- [Perfumes (EDP, EDT & Attars)](https://gnjuzzi.vercel.app/shop/perfumes): Artisanal Eau de Parfum sprays, Eau de Toilette mists, and alcohol-free concentrated roll-on attar oils.
 - [Partner Brand Perfumes](https://gnjuzzi.vercel.app/shop/brand-perfumes): Authentic collections from Ahsan, Ajmal, Al-Rehab, Armaf, Brut, GN Fragrance, Jass, Lattafa, and Rasasi.
-- [Niche Perfumes](https://gnjuzzi.vercel.app/shop/niche-perfumes): Distinctive resinous, oud, saffron, and signature botanical blends.
-- [Diffusers & Bakhoor](https://gnjuzzi.vercel.app/shop/diffuser): Aromatic resins, bakhoor chips, and scented oil diffusers.
-- [Room Sprays](https://gnjuzzi.vercel.app/shop/room-spray): Refreshing interior and fabric fragrance mists.
-- [Gift Sets & Discovery Packs](https://gnjuzzi.vercel.app/shop/gifts): Festive perfume gift combos and multi-scent discovery packs.
-- [Accessories](https://gnjuzzi.vercel.app/shop/accessories): Prayer mats, henna cones, tasbih counters, atomizers, and lifestyle items.
-- [Promotions](https://gnjuzzi.vercel.app/promotions): Seasonal bundles and limited-time fragrance value sets.
-- [About Our Craft](https://gnjuzzi.vercel.app/about): Heritage story, small-batch blending philosophy, and customer pillars.
-- [Bespoke Workshops](https://gnjuzzi.vercel.app/workshop): Hands-on fragrance blending classes and group events in Singapore.
-- [Perfumery Journal & Blogs](https://gnjuzzi.vercel.app/blog): Guides on scent layering in tropical humidity, attar vs EDP, and bespoke gifting.
-- [Contact & Studio Location](https://gnjuzzi.vercel.app/contact): Direct enquiry desk, phone support, and flagship Singapore studio map.
-- [Wholesale & Corporate Enquiries](https://gnjuzzi.vercel.app/contact/wholesale-enquiries): Bulk fragrance supply, wedding favors, and engraved bespoke corporate gifts.
+- [Niche Perfumes](https://gnjuzzi.vercel.app/shop/niche-perfumes): Oud, saffron, white amber, and small-batch extracts.
+- [Diffusers & Bakhoor](https://gnjuzzi.vercel.app/shop/diffuser): Concentrated home diffuser oils, bakhoor chips, and aromatic resins.
+- [Room Sprays](https://gnjuzzi.vercel.app/shop/room-spray): Refreshing interior air and fabric sprays.
+- [Gifts & Discovery Sets](https://gnjuzzi.vercel.app/shop/gifts): Multi-bottle discovery packs and festive perfume hampers.
+- [Accessories](https://gnjuzzi.vercel.app/shop/accessories): Studio essentials, prayer mats, henna cones, tasbih counters, and atomizers.
+- [About Us](https://gnjuzzi.vercel.app/about): Heritage story, small-batch blending philosophy, and studio FAQs.
+- [Workshops](https://gnjuzzi.vercel.app/workshop): Hands-on bespoke perfume-making sessions in Singapore.
+- [Journal & Blogs](https://gnjuzzi.vercel.app/blog): Fragrance guides covering oud layering, attar vs EDP, and event gifting.
+- [Contact & FAQs](https://gnjuzzi.vercel.app/contact): Customer support desk, Song Lin Building map, and ordering FAQs.
+- [Wholesale Enquiries](https://gnjuzzi.vercel.app/contact/wholesale-enquiries): Bulk fragrance supply, wedding door gifts, and corporate custom bottles.
 
-## Catalog Summary & Featured Products
+## How to Browse Products Programmatically or by Category
 
-The online storefront carries **655 curated catalog items** priced from **SGD $2.00 to SGD $66.99** across 5 primary categories:
-- **Perfumes** (224 items) — EDP, EDC, and alcohol-free roll-on attar oils.
-- **Accessories** (324 items) — Studio, festive, and prayer/lifestyle essentials.
-- **Room Spray** (42 items) — Oriental and floral interior air/fabric mists.
-- **Diffuser** (40 items) — Concentrated diffuser oils, bakhoor, and home aroma blends.
-- **Gifts** (25 items) — Multi-bottle discovery packs and festive perfume combos.
+- Browse all items at `https://gnjuzzi.vercel.app/shop`
+- Filter by category path: `/shop/perfumes`, `/shop/diffuser`, `/shop/room-spray`, `/shop/gifts`, `/shop/accessories`, `/shop/brand-perfumes`, `/shop/niche-perfumes`
+- Filter by perfume house: `/shop/brands/{brandSlug}` (e.g., `/shop/brands/ahsan`, `/shop/brands/ajmal`, `/shop/brands/lattafa`, `/shop/brands/rasasi`)
+- Direct product detail pages use clean slugs: `https://gnjuzzi.vercel.app/product/{productSlug}` (each page includes dynamic `Product`, `Offer`, `BreadcrumbList`, and `FAQPage` JSON-LD markup)
 
-Notable signature & featured selections:
-- **GN Jasmine (Signature Scent)**: Jasmine Fruity Accord, Orange Blossom, Honey & White Musk.
-- **JURA Singapore Collection (SGD $88 / 50ML)**: Four heritage district blends — *Arab Street* (Oud, Amber, Cardamom), *Little India* (Jasmine, Saffron, Sandalwood), *China Town* (White Tea, Cedar, Musk), and *Marina Bay* (Bergamot, Neroli, Vetiver).
-- **White Oudh 30ML EDT Perfume Spray** ([View Product](https://gnjuzzi.vercel.app/product/white-oudh-30ml-edt-perfume-spray-5)) — SGD $6.50
-- **GN Kasthoori 8ML Roll On Attar (Alcohol-Free Oil)** ([View Product](https://gnjuzzi.vercel.app/product/gn-kasthoori-8ml-roll-on-attar-free-from-alcohol-concentrated-perfume-oil-minyak-wangi-6)) — SGD $6.90
-- **Jovan Black Musk Cologne Spray 88ML** ([View Product](https://gnjuzzi.vercel.app/product/jovan-black-musk-for-men-cologne-spray-88ml-men-perfume-1)) — SGD $15.50
-- **JURA Singapore Edition 15ML x 4 Discovery Set** ([View Product](https://gnjuzzi.vercel.app/product/jura-singapore-edition-15ml-4-pieces-set-edp-8)) — SGD $14.90
-- **JASS Number One Discovery Set 15ML x 5 Bottles** ([View Product](https://gnjuzzi.vercel.app/product/jass-number-one-discovery-set-pack15ml-x-5-bottles-perfume-16)) — SGD $32.00
+## Catalog Overview & Featured Perfumes (SGD)
 
-## Ordering, Delivery & Customer Support
+Total curated storefront items: **655 SKUs** priced between **SGD $2.00 and SGD $66.99**:
+- **Perfumes** (224 items): EDP sprays, EDC colognes, and alcohol-free attar oils.
+- **Accessories** (324 items): Atelier, lifestyle, prayer, and gifting essentials.
+- **Room Spray** (42 items): Botanical and oriental home mists.
+- **Diffuser** (40 items): Diffuser blends and bakhoor fragrances.
+- **Gifts** (25 items): Multi-piece perfume discovery sets and combos.
 
-- **Online Payment & Invoicing**: Secure HitPay checkout (PayNow, cards, Apple Pay) with server-side price verification and automatic PDF invoice email delivery after confirmed payment.
-- **Singapore Shipping**: Complimentary courier delivery within Singapore on orders above **SGD $120**.
-- **Studio Pickup & Walk-In Consultations**: Available at 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638.
-- **WhatsApp Concierge Orders**: Customers can submit bag items or bespoke custom blend requests directly via `+65 8214 6439`.
-- **Social Channels**: Instagram & TikTok linked in storefront footer (exact verified social handles/URLs to be finalized when brand handles are published).
+Featured selections:
+- **White Oudh 30ML EDT Perfume Spray** ([Product Link](https://gnjuzzi.vercel.app/product/white-oudh-30ml-edt-perfume-spray-5)) — SGD $6.50
+- **GN Kasthoori 8ML Roll On Attar (Alcohol-Free Oil)** ([Product Link](https://gnjuzzi.vercel.app/product/gn-kasthoori-8ml-roll-on-attar-free-from-alcohol-concentrated-perfume-oil-minyak-wangi-6)) — SGD $6.90
+- **Jovan Black Musk 88ML Cologne Spray** ([Product Link](https://gnjuzzi.vercel.app/product/jovan-black-musk-for-men-cologne-spray-88ml-men-perfume-1)) — SGD $15.50
+- **JURA Singapore Edition 15ML x 4 Set EDP** ([Product Link](https://gnjuzzi.vercel.app/product/jura-singapore-edition-15ml-4-pieces-set-edp-8)) — SGD $14.90
+- **JASS Number One Discovery Set 15ML x 5 Bottles** ([Product Link](https://gnjuzzi.vercel.app/product/jass-number-one-discovery-set-pack15ml-x-5-bottles-perfume-16)) — SGD $32.00
 
-## Optional Full Reference
+## Singapore Delivery, Payment & Support
 
-- [Extended Product & FAQ Index](https://gnjuzzi.vercel.app/llms-full.txt)
-- [XML Sitemap](https://gnjuzzi.vercel.app/sitemap.xml)
+- **Free Delivery Threshold**: Complimentary Singapore courier delivery on orders above **SGD $120**.
+- **Studio Collection**: Self-pickup available at 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638.
+- **Online Payment & PDF Invoices**: HitPay encrypted checkout (PayNow, cards, Apple Pay) with server-verified totals and automatic PDF invoice email delivery after payment confirmation.
+- **Full Product Sitemap**: https://gnjuzzi.vercel.app/sitemap.xml
+- **Extended Knowledge Sheet**: https://gnjuzzi.vercel.app/llms-full.txt

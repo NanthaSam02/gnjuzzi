@@ -80,27 +80,38 @@ export function getProductFaqs(product, currentSize, currency = "SGD", outOfStoc
     Number(currentSize?.price ?? product.price) > 0
       ? `${currency} $${Number(currentSize?.price ?? product.price).toFixed(2)}`
       : "currently unavailable";
-  const isAlcoholFree = /attar|oil|free from alcohol|roll on/i.test(
-    `${product.name} ${product.description || ""}`
-  );
+  const textSample = `${product.name} ${product.description || ""}`;
+  const isAlcoholFree = /attar|oil|free from alcohol|roll on|non-alcoholic/i.test(textSample);
+
+  const isForMen = /\bfor men\b|\bpour homme\b|\bmen perfume\b/i.test(textSample);
+  const isForWomen = /\bfor women\b|\bpour femme\b|\bwomen perfume\b/i.test(textSample);
+  const genderSuitabilityAnswer = isForMen
+    ? `${product.name} is crafted primarily with masculine woody, spicy, or aromatic accords suited for men's daily and evening wear.`
+    : isForWomen
+    ? `${product.name} highlights balanced floral, musk, or warm sweet accords tailored especially for women.`
+    : `${product.name} features a versatile olfactory profile suitable for unisex wear, balancing smoothly on different skin chemistries.`;
 
   return [
     {
-      question: `How long does ${product.name} last on skin?`,
+      question: `How long does ${product.name} last?`,
       answer: isAlcoholFree
-        ? `${product.name} (${mlLabel}) is a concentrated oil formulation designed to sit close to the skin and project steadily for 6–8+ hours in Singapore's warm humidity.`
-        : `${product.name} (${mlLabel}) by ${brand} is formulated with balanced top, heart, and base notes for dependable daily wear and lingering projection.`,
+        ? `${product.name} is a concentrated oil formulation designed to project steadily for 6–8+ hours in Singapore's warm, humid weather.`
+        : `${product.name} by ${brand} is formulated with layered top, middle, and base notes for dependable daily longevity and steady projection.`,
     },
     {
-      question: `What is the price and availability of ${product.name}?`,
+      question: `Is ${product.name} suitable for men, women, or unisex wear?`,
+      answer: genderSuitabilityAnswer,
+    },
+    {
+      question: `What ML bottle size and stock availability does ${product.name} come in?`,
       answer: outOfStock
-        ? `${product.name} is currently out of stock. Reach out on WhatsApp (+65 8214 6439) for restock updates or similar scent recommendations.`
-        : `${product.name} (${mlLabel}) is currently in stock at ${priceText} and ships across Singapore (complimentary courier delivery on orders over SGD $120) or via studio pickup at Song Lin Building.`,
+        ? `${product.name} (${mlLabel}) is currently out of stock. Message our Singapore concierge on WhatsApp (+65 8214 6439) for restock updates.`
+        : `This listing is the ${mlLabel} edition priced at ${priceText} (${currency}) and is currently in stock at GN Juzzi Perfumeries.`,
     },
     {
-      question: "How will I receive my invoice after paying online?",
+      question: "How does Singapore delivery and studio pickup work?",
       answer:
-        "When you complete checkout via HitPay (PayNow, card, or Apple Pay), GN Juzzi Perfumeries automatically emails an itemized PDF invoice directly to your checkout email address once payment is verified.",
+        "GN Juzzi Perfumeries offers complimentary Singapore courier delivery on orders above SGD $120, alongside studio collection at 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638.",
     },
   ];
 }

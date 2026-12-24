@@ -46,10 +46,66 @@ export function handleProductImageError(event) {
   img.src = FALLBACK_PRODUCT_IMAGE;
 }
 
+export function isValidProductImageUrl(url) {
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed || /^(undefined|null)$/i.test(trimmed)) return false;
+  if (/^blob:/i.test(trimmed)) return false;
+  return true;
+}
+
+export function getProductImages(product) {
+  if (!product) return [FALLBACK_PRODUCT_IMAGE];
+  if (typeof product === "string") {
+    return [isValidProductImageUrl(product) ? product.trim() : FALLBACK_PRODUCT_IMAGE];
+  }
+
+  const rawImages = Array.isArray(product.images) ? product.images : [];
+  const hasBlobInImages = rawImages.some(
+    (url) => typeof url === "string" && /^blob:/i.test(url.trim())
+  );
+
+  // Fall back directly to [product.image] if images is missing, empty, or contains a blob: URL
+  if (!hasBlobInImages && rawImages.length > 0) {
+    const seen = new Set();
+    const cleanList = [];
+    for (const candidate of rawImages) {
+      if (!isValidProductImageUrl(candidate)) continue;
+      const clean = candidate.trim();
+      if (seen.has(clean)) continue;
+      seen.add(clean);
+      cleanList.push(clean);
+      if (cleanList.length >= 3) break;
+    }
+    if (cleanList.length > 0) {
+      return cleanList;
+    }
+  }
+
+  if (isValidProductImageUrl(product.image)) {
+    return [product.image.trim()];
+  }
+
+  // Last-resort recovery: filter any non-blob URLs from images even if product.image was also invalid
+  if (rawImages.length > 0) {
+    const filtered = rawImages
+      .filter(isValidProductImageUrl)
+      .map((u) => u.trim())
+      .filter((u, idx, arr) => arr.indexOf(u) === idx)
+      .slice(0, 3);
+    if (filtered.length > 0) return filtered;
+  }
+
+  return [FALLBACK_PRODUCT_IMAGE];
+}
+
 export function resolveProductImage(product) {
   if (!product) return FALLBACK_PRODUCT_IMAGE;
-  if (typeof product === "string") return product || FALLBACK_PRODUCT_IMAGE;
-  return product.image || FALLBACK_PRODUCT_IMAGE;
+  if (typeof product === "string") {
+    return isValidProductImageUrl(product) ? product.trim() : FALLBACK_PRODUCT_IMAGE;
+  }
+  const images = getProductImages(product);
+  return images[0] || FALLBACK_PRODUCT_IMAGE;
 }
 
 export function getProductSlug(product) {
@@ -132,23 +188,30 @@ const brandProducts = [
 
 const sourceProducts = [...baseProducts, ...brandProducts];
 
-export const products = sourceProducts.map((item) => ({
-  id: item.id,
-  sku: item.sku,
-  name: item.name,
-  baseName: item.baseName,
-  variation: item.variation || "",
-  brand: item.brand || "GN Juzzi",
-  category: item.category || "perfumes",
-  scentFamily: item.scentFamily || "",
-  description: item.description || "",
-  price: Number(item.price || 0),
-  currency: item.currency || "SGD",
-  ml: item.ml || "",
-  image: item.image || "",
-  slug: item.slug || getProductSlug(item),
-  inStock: item.inStock !== false,
-}));
+export const products = sourceProducts.map((item) => {
+  const images = getProductImages(item);
+  const primaryImage = isValidProductImageUrl(item.image)
+    ? item.image.trim()
+    : images[0];
+  return {
+    id: item.id,
+    sku: item.sku,
+    name: item.name,
+    baseName: item.baseName,
+    variation: item.variation || "",
+    brand: item.brand || "GN Juzzi",
+    category: item.category || "perfumes",
+    scentFamily: item.scentFamily || "",
+    description: item.description || "",
+    price: Number(item.price || 0),
+    currency: item.currency || "SGD",
+    ml: item.ml || "",
+    image: primaryImage,
+    images,
+    slug: item.slug || getProductSlug(item),
+    inStock: item.inStock !== false,
+  };
+});
 
 function computeCatalogSignature(list) {
   const serialized = JSON.stringify(list);

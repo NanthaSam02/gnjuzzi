@@ -9,10 +9,13 @@
     "category": "perfumes",
     "scentFamily": "Gourmand, Sweet, Vanilla, Musky",
     "description": "Enjoy the delicious and warm fragrance of Al Rehab Choco Musk Spray. A lovely blend for chocolate and musk fragrance lovers. Perfect for everyday use and special occasions. Easy-to-use spray application. Leaves a pleasant fragrance on your skin. Ideal for casual outings and daily wear. A great choice for personal use or gifting. Enjoy a sweet fragrance experience at an affordable price.",
-    "price": 9.0,
+    "price": 9,
     "currency": "SGD",
     "ml": "100ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/al_rehab_chcoc_musk_spray_100ml.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/al_rehab_chcoc_musk_spray_100ml.jpg"
+    ],
     "slug": "al-rehab-chcoc-musk-spray-1",
     "inStock": true
   },
@@ -26,10 +29,13 @@
     "category": "perfumes",
     "scentFamily": "Gourmand, Sweet, Vanilla, Musky",
     "description": "Experience the sweet and comforting aroma of Al Rehab Choco Musk Roll On. Features a delightful chocolate-inspired fragrance with a musky touch. Non-alcoholic formula for convenient everyday use. Easy roll-on application with a compact design. Perfect for carrying in your bag or while travelling. Suitable for daily wear and special occasions. Ideal for personal use or gifting. A wonderful fragrance choice for chocolate lovers.",
-    "price": 5.0,
+    "price": 5,
     "currency": "SGD",
     "ml": "8ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/Al-Rehab-Choco-musk-Roll-On-Non-Alcoholic.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/Al-Rehab-Choco-musk-Roll-On-Non-Alcoholic.jpg"
+    ],
     "slug": "al-rehab-choco-musk-roll-on-non-alcoholic-2",
     "inStock": true
   }

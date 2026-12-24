@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,9 +10,13 @@ import {
   Truck,
   ArrowRight,
   Heart,
+  ChevronLeft,
+  ChevronRight,
+  Check,
 } from "lucide-react";
 import { findProductBySlug, getProductSlug } from "../utils/productSlug";
 import {
+  getProductImages,
   resolveProductImage,
   handleProductImageError,
   isVariantOutOfStock,
@@ -23,6 +27,21 @@ import FaqSection from "../components/FaqSection";
 import { getProductFaqs } from "../data/seoFaqs";
 import { getSeoForRoute, SEO_DEFAULTS } from "../seo";
 import "./ProductDetail.css";
+
+const SWIPE_THRESHOLD_PX = 50;
+
+function extractFragranceNotes(product) {
+  const desc = String(product?.description || "");
+  const topMatch = desc.match(/top notes?\s+(?:are|is)\s+([^.;]+)/i);
+  const middleMatch = desc.match(/(?:middle|heart) notes?\s+(?:are|is)\s+([^.;]+)/i);
+  const baseMatch = desc.match(/base notes?\s+(?:are|is)\s+([^.;]+)/i);
+
+  return {
+    topNote: product?.notes?.[0] || topMatch?.[1]?.trim() || "Bright Botanical Citrus",
+    heartNote: product?.notes?.[1] || middleMatch?.[1]?.trim() || "Warm Floral Heart",
+    baseNote: product?.notes?.[2] || baseMatch?.[1]?.trim() || "Velvet Woods & Musk",
+  };
+}
 
 const DETAIL_TABS = [
   { id: "notes", label: "Fragrance Notes" },
@@ -46,21 +65,115 @@ function ProductDetailContent({
           inStock: product.inStock !== false,
         },
       ];
-  const images = product.images?.length
-    ? product.images.map((img) => resolveProductImage(img))
-    : [resolveProductImage(product)];
+  const images = getProductImages(product);
 
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("notes");
+  const [dragOffsetPx, setDragOffsetPx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [snapTransition, setSnapTransition] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const pointerStartXRef = useRef(null);
+  const pointerStartYRef = useRef(null);
+  const addedTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
+  }, []);
 
   const isWishlisted = wishlist.includes(product.id);
 
   const currentSize = sizes[selectedSizeIdx] || sizes[0];
-  const currentImage = images[selectedImageIdx] || images[0];
+  const safeImageIdx =
+    images.length > 0 ? Math.min(selectedImageIdx, images.length - 1) : 0;
+  const primaryImage = images[0];
   const outOfStock = isVariantOutOfStock(product, currentSize);
   const currency = catalog?.brand?.currency || "SGD";
+
+  const handleSelectImage = (idx) => {
+    setSnapTransition(false);
+    setSelectedImageIdx(idx);
+  };
+
+  const handlePrevImage = () => {
+    if (images.length <= 1) return;
+    setSnapTransition(false);
+    setSelectedImageIdx((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleNextImage = () => {
+    if (images.length <= 1) return;
+    setSnapTransition(false);
+    setSelectedImageIdx((prev) => (prev + 1) % images.length);
+  };
+
+  const handleGalleryPointerDown = (e) => {
+    if (images.length <= 1) return;
+    if (e.target.closest("button")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pointerStartXRef.current = e.clientX;
+    pointerStartYRef.current = e.clientY;
+    setDragOffsetPx(0);
+    if (e.pointerType === "mouse" && e.currentTarget.setPointerCapture) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture failure on unsupported targets
+      }
+    }
+  };
+
+  const handleGalleryPointerMove = (e) => {
+    if (pointerStartXRef.current === null || images.length <= 1) return;
+    const dx = e.clientX - pointerStartXRef.current;
+    const dy =
+      pointerStartYRef.current !== null ? e.clientY - pointerStartYRef.current : 0;
+
+    if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy)) {
+      const atEdge =
+        (safeImageIdx === 0 && dx > 0) ||
+        (safeImageIdx === images.length - 1 && dx < 0);
+      const damped = atEdge ? dx * 0.35 : dx;
+      const clamped = Math.max(-220, Math.min(220, damped));
+      setIsDragging(true);
+      setDragOffsetPx(clamped);
+    }
+  };
+
+  const handleGalleryPointerEnd = (e) => {
+    if (pointerStartXRef.current === null) return;
+    const deltaX = e.clientX - pointerStartXRef.current;
+    const deltaY =
+      pointerStartYRef.current !== null ? e.clientY - pointerStartYRef.current : 0;
+    pointerStartXRef.current = null;
+    pointerStartYRef.current = null;
+    setIsDragging(false);
+    setDragOffsetPx(0);
+    setSnapTransition(true);
+
+    if (
+      Math.abs(deltaX) > SWIPE_THRESHOLD_PX &&
+      Math.abs(deltaX) > Math.abs(deltaY)
+    ) {
+      if (deltaX < 0) {
+        setSelectedImageIdx((prev) => (prev + 1) % images.length);
+      } else {
+        setSelectedImageIdx((prev) => (prev - 1 + images.length) % images.length);
+      }
+    }
+  };
+
+  const resetGalleryPointer = () => {
+    pointerStartXRef.current = null;
+    pointerStartYRef.current = null;
+    setIsDragging(false);
+    setDragOffsetPx(0);
+    setSnapTransition(true);
+  };
 
   const categorySlug = (product.category || "perfumes").toLowerCase();
   const categoryLabel = categorySlug.replace(/-/g, " ").toUpperCase();
@@ -77,9 +190,7 @@ function ProductDetailContent({
     product.sku ? ` • ${product.sku}` : ""
   }`;
 
-  const topNote = product.notes?.[0] || "Bright Botanical Citrus";
-  const heartNote = product.notes?.[1] || "Warm Floral Heart";
-  const baseNote = product.notes?.[2] || "Velvet Woods & Musk";
+  const { topNote, heartNote, baseNote } = extractFragranceNotes(product);
 
   const siblingVariations = (catalog?.products || []).filter(
     (p) => p.baseName && p.baseName === product.baseName && p.variation
@@ -107,10 +218,15 @@ function ProductDetailContent({
       name: product.name,
       ml: currentSize.ml,
       price: currentSize.price ?? product.price,
-      image: currentImage,
+      image: primaryImage,
       qty: quantity,
       inStock: !outOfStock,
     });
+    setJustAdded(true);
+    if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = setTimeout(() => {
+      setJustAdded(false);
+    }, 1500);
   };
 
   const productFaqs = getProductFaqs(product, currentSize, currency, outOfStock);
@@ -139,17 +255,20 @@ function ProductDetailContent({
         description={productDescription}
         keywords={`${product.name}, ${product.brand || "GN Juzzi"}, ${product.category || "Perfumes"}, ${cleanScentFamily || "Artisanal Fragrance"}, buy perfume Singapore`}
         h1={product.name}
-        ogImage={currentImage}
+        ogImage={primaryImage}
         ogType="product"
         breadcrumbs={productBreadcrumbs}
         productSchema={{
           id: product.id,
           sku: product.sku,
           name: product.name,
-          image: currentImage,
+          image: primaryImage,
+          images,
           description: productDescription,
-          brand: product.brand || "GN Juzzi Perfumeries",
+          brand: "GN Juzzi Perfumeries",
           category: product.category || "Perfumes",
+          scentFamily: cleanScentFamily,
+          ml: String(currentSize.ml || "Standard").toUpperCase(),
           currency,
           price: currentSize.price ?? product.price,
           inStock: !outOfStock,
@@ -172,9 +291,10 @@ function ProductDetailContent({
       </div>
 
       {/* Upper Two-Column Product Showcase */}
-      <section className="product-showcase-section">
+      <section className="product-showcase-section" aria-label={product.name}>
         <div className="container">
-          <div className="product-showcase-grid">
+          <article className="product-showcase-article">
+            <div className="product-showcase-grid">
             {/* Left Column: Bottle Visuals */}
             <motion.div
               className="product-gallery-col"
@@ -182,35 +302,124 @@ function ProductDetailContent({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="product-main-frame">
-                <img
-                  src={currentImage}
-                  alt={product.name}
-                  loading="lazy"
-                  onError={handleProductImageError}
-                />
-              </div>
-
-              {images.length > 1 && (
-                <div className="product-thumbs" role="list" aria-label="Product angles">
+              <div
+                className={`product-main-frame ${
+                  images.length > 1 ? "is-interactive" : ""
+                }`}
+                onPointerDown={handleGalleryPointerDown}
+                onPointerMove={handleGalleryPointerMove}
+                onPointerUp={handleGalleryPointerEnd}
+                onPointerCancel={resetGalleryPointer}
+              >
+                <div
+                  className={`product-gallery-track ${
+                    isDragging
+                      ? "is-dragging"
+                      : snapTransition
+                      ? "is-snapping"
+                      : ""
+                  }`}
+                  style={{
+                    transform: dragOffsetPx
+                      ? `translateX(calc(-${safeImageIdx * 100}% + ${dragOffsetPx}px))`
+                      : `translateX(-${safeImageIdx * 100}%)`,
+                  }}
+                >
                   {images.map((imgSrc, idx) => (
-                    <button
-                      key={`${imgSrc}-${idx}`}
-                      type="button"
-                      className={`product-thumb-btn ${
-                        idx === selectedImageIdx ? "active" : ""
-                      }`}
-                      onClick={() => setSelectedImageIdx(idx)}
-                      aria-label={`View image ${idx + 1}`}
-                    >
+                    <div key={`${imgSrc}-${idx}`} className="product-slide-item">
                       <img
                         src={imgSrc}
-                        alt={`${product.name} view ${idx + 1}`}
-                        loading="lazy"
+                        alt={`${product.name} - Image ${idx + 1}`}
+                        draggable={false}
+                        loading={idx === 0 ? "eager" : "lazy"}
                         onError={handleProductImageError}
                       />
-                    </button>
+                    </div>
                   ))}
+                </div>
+
+                {images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="gallery-nav-btn gallery-nav-prev"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePrevImage();
+                      }}
+                      aria-label="Previous product image"
+                    >
+                      <ChevronLeft size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="gallery-nav-btn gallery-nav-next"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleNextImage();
+                      }}
+                      aria-label="Next product image"
+                    >
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                    <span className="gallery-counter" aria-live="polite">
+                      {safeImageIdx + 1} / {images.length}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className={`gallery-quick-add-btn ${justAdded ? "is-added" : ""}`}
+                disabled={outOfStock}
+                onClick={handleAddToBag}
+              >
+                {outOfStock ? (
+                  <>
+                    <ShoppingBag size={16} aria-hidden="true" />
+                    <span>Out of Stock</span>
+                  </>
+                ) : justAdded ? (
+                  <>
+                    <Check size={16} aria-hidden="true" />
+                    <span>Added ✓</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag size={16} aria-hidden="true" />
+                    <span>
+                      Add to Cart • {currency} ${currentSize.price}
+                    </span>
+                  </>
+                )}
+              </button>
+
+              {images.length > 1 && (
+                <div className="product-thumbs" role="group" aria-label="Product gallery thumbnails">
+                  {images.map((imgSrc, idx) => {
+                    const isActive = idx === safeImageIdx;
+                    return (
+                      <button
+                        key={`${imgSrc}-${idx}`}
+                        type="button"
+                        className={`product-thumb-btn ${isActive ? "active" : ""}`}
+                        onClick={() => handleSelectImage(idx)}
+                        aria-label={`Show product image ${idx + 1} of ${images.length}`}
+                        aria-pressed={isActive}
+                      >
+                        <img
+                          src={imgSrc}
+                          alt={`${product.name} - Thumbnail ${idx + 1}`}
+                          draggable={false}
+                          loading="lazy"
+                          onError={handleProductImageError}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </motion.div>
@@ -353,20 +562,20 @@ function ProductDetailContent({
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <div className="notes-breakdown-grid">
+                      <dl className="notes-breakdown-grid" aria-label="Fragrance pyramid notes">
                         <div className="note-tier-card">
-                          <span className="note-tier-label">Top Notes</span>
-                          <p className="note-tier-value">{topNote}</p>
+                          <dt className="note-tier-label">Top Notes</dt>
+                          <dd className="note-tier-value">{topNote}</dd>
                         </div>
                         <div className="note-tier-card">
-                          <span className="note-tier-label">Heart Notes</span>
-                          <p className="note-tier-value">{heartNote}</p>
+                          <dt className="note-tier-label">Middle Notes</dt>
+                          <dd className="note-tier-value">{heartNote}</dd>
                         </div>
                         <div className="note-tier-card">
-                          <span className="note-tier-label">Base Notes</span>
-                          <p className="note-tier-value">{baseNote}</p>
+                          <dt className="note-tier-label">Base Notes</dt>
+                          <dd className="note-tier-value">{baseNote}</dd>
                         </div>
-                      </div>
+                      </dl>
                     </motion.div>
                   )}
 
@@ -454,7 +663,8 @@ function ProductDetailContent({
                 </div>
               </dl>
             </motion.div>
-          </div>
+            </div>
+          </article>
         </div>
       </section>
 

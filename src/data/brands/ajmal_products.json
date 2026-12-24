@@ -9,10 +9,13 @@
     "category": "perfumes",
     "scentFamily": "Citrus, Woody, Spicy",
     "description": "Experience a refreshing and masculine fragrance with Ajmal Carbon Eau De Parfum. Perfect for everyday wear and special occasions. Enjoy a pleasant scent that complements your personal style. A great choice for modern fragrance lovers. Suitable for office, casual outings and evening wear. Easy to wear for different occasions. A stylish addition to your perfume collection. Also makes a wonderful gift.",
-    "price": 24.0,
+    "price": 24,
     "currency": "SGD",
     "ml": "100ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_carbon_edp.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_carbon_edp.jpg"
+    ],
     "slug": "ajmal-carbon-edp-1",
     "inStock": true
   },
@@ -26,10 +29,13 @@
     "category": "perfumes",
     "scentFamily": "Citrus, Aromatic, Woody Musk",
     "description": "Discover the distinctive fragrance of Ajmal Neutron Eau De Parfum. Designed for those who enjoy attractive and refreshing scents. Perfect for daily use and special occasions. Adds a touch of elegance to your personal style. Suitable for casual outings and evening occasions. A great choice for fragrance enthusiasts. Ideal for personal use or gifting. Enjoy quality fragrance in every spray.",
-    "price": 22.0,
+    "price": 22,
     "currency": "SGD",
     "ml": "100ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_neutron_edp.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_neutron_edp.jpg"
+    ],
     "slug": "ajmal-neutron-edp-2",
     "inStock": true
   },
@@ -43,10 +49,13 @@
     "category": "perfumes",
     "scentFamily": "Floral, Fresh, Musky",
     "description": "Celebrate elegance with Ajmal Sacred Loved Eau De Parfum. A beautiful fragrance for those who appreciate sophisticated scents. Perfect for everyday wear and memorable occasions. Adds a special touch to your fragrance collection. Suitable for casual outings and celebrations. A lovely choice for gifting your loved ones. Enjoy a pleasant fragrance experience with every spray.",
-    "price": 22.0,
+    "price": 22,
     "currency": "SGD",
     "ml": "50ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_sacred_loved_edp-1.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_sacred_loved_edp-1.jpg"
+    ],
     "slug": "ajmal-sacred-loved-edp-3",
     "inStock": true
   },
@@ -60,10 +69,13 @@
     "category": "perfumes",
     "scentFamily": "Floral, Aquatic, Amber",
     "description": "Discover the feminine charm of Ajmal Sacrifies Eau De Parfum for Her. A lovely fragrance designed for women who enjoy elegant scents. Perfect for daily wear and special occasions. Complements your style with a beautiful fragrance experience. Suitable for casual outings, celebrations and evening wear. A thoughtful gift for someone special. A wonderful addition to any perfume collection.",
-    "price": 25.0,
+    "price": 25,
     "currency": "SGD",
     "ml": "50ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_sacrifies_edp_for_her.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_sacrifies_edp_for_her.jpg"
+    ],
     "slug": "ajmal-sacrifies-edp-for-her-4",
     "inStock": true
   },
@@ -77,10 +89,13 @@
     "category": "perfumes",
     "scentFamily": "Citrus, Fruity, Floral, Woody",
     "description": "Enjoy the fresh and elegant fragrance of Ajmal Silver Shade Eau De Parfum. Suitable for everyday use and special occasions. A stylish fragrance choice for those who appreciate refined scents. Perfect for office wear, casual outings and gatherings. Easy to apply with its convenient spray format. A great addition to your fragrance collection. Ideal for personal use or gifting.",
-    "price": 22.0,
+    "price": 22,
     "currency": "SGD",
     "ml": "100ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_silver_shade_edp.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/ajmal_silver_shade_edp.jpg"
+    ],
     "slug": "ajmal-silver-shade-edp-5",
     "inStock": true
   }

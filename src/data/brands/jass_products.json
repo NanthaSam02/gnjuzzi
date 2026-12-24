@@ -9,10 +9,13 @@
     "category": "perfumes",
     "scentFamily": "Woody, Spicy, Amber, Musky, Vanilla",
     "description": "Enjoy the bold and attractive fragrance of Jass Boyfriend Eau De Parfum. A captivating blend of fresh bergamot and warm spicy notes. Beautiful woody and amber accords create a distinctive fragrance experience. Perfect for everyday wear and special occasions. Adds confidence and style to your personality. Suitable for casual outings and evening wear. A great choice for fragrance lovers. Ideal for personal use or gifting.",
-    "price": 9.0,
+    "price": 9,
     "currency": "SGD",
     "ml": "100ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/jass_boyfriend.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/jass_boyfriend.jpg"
+    ],
     "slug": "jass-boyfriend-1",
     "inStock": true
   },
@@ -26,10 +29,13 @@
     "category": "perfumes",
     "scentFamily": "Fruity, Floral, Sweet, Musky, Woody",
     "description": "Discover the charming fragrance of Jass Girlfriend Eau De Parfum. A delightful combination of fruity and floral notes with apple, mandarin and raspberry. Soft floral accords create a beautiful feminine touch. Warm musk and amber add depth to the fragrance. Perfect for everyday use and special occasions. Complements your style with an elegant aroma. A lovely choice for gifting. Enjoy a beautiful fragrance experience.",
-    "price": 9.0,
+    "price": 9,
     "currency": "SGD",
     "ml": "100ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/jass_girlfriend.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/jass_girlfriend.jpg"
+    ],
     "slug": "jass-girlfriend-2",
     "inStock": true
   },
@@ -43,10 +49,13 @@
     "category": "perfumes",
     "scentFamily": "Fresh, Woody, Aromatic, Citrus, Spicy, Amber",
     "description": "Experience the refreshing and sophisticated fragrance of Jass Saturday Night Eau De Parfum. A vibrant blend of citrus and aromatic spicy notes. Beautiful floral touches of rose and lily add elegance. Warm amber and woody accords create a distinctive finish. Suitable for both men and women. Perfect for evening outings, parties and special occasions. A wonderful addition to your fragrance collection. Ideal for gifting.",
-    "price": 9.0,
+    "price": 9,
     "currency": "SGD",
     "ml": "100ML",
     "image": "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/jass_saturday_night.jpg",
+    "images": [
+      "https://www.gnjuzzi.com.sg/wp-content/uploads/2023/11/jass_saturday_night.jpg"
+    ],
     "slug": "jass-saturday-night-3",
     "inStock": true
   }
