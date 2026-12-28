@@ -13,22 +13,30 @@
   border-bottom: 1px solid rgba(251, 249, 245, 0.14);
 }
 
-.footer-logo {
-  font-size: 2rem;
-  color: var(--text-inverse);
+.footer-logo-link {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 8px;
+  padding: 3px 6px;
+  background: #0f2419;
+  border: 1px solid rgba(226, 190, 118, 0.28);
+  transition: border-color 0.2s ease;
 }
 
-.footer-sub {
+.footer-logo-link:hover {
+  border-color: rgba(226, 190, 118, 0.7);
+}
+
+.footer-logo-img {
   display: block;
-  font-size: 0.7rem;
-  letter-spacing: 0.26em;
-  color: #e2be76;
-  font-weight: 600;
-  margin-top: 0.2rem;
+  height: 48px;
+  width: auto;
+  object-fit: contain;
 }
 
 .footer-legal {
-  margin-top: 1rem;
+  margin-top: 0.9rem;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-inverse);

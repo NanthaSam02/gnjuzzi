@@ -28,15 +28,15 @@ function getVisiblePages(currentPage, totalPages) {
 }
 
 const PERFUME_BRANDS = [
-  { id: "ahsan", name: "Ahsan", monogram: "AHSAN", tagline: "Attar & Oils" },
-  { id: "ajmal", name: "Ajmal", monogram: "AJMAL", tagline: "Heritage Oud" },
-  { id: "al-rehab", name: "Al-Rehab", monogram: "AL-REHAB", tagline: "Crown Perfumes" },
-  { id: "armaf", name: "Armaf", monogram: "ARMAF", tagline: "Luxury Creations" },
-  { id: "brut", name: "Brut", monogram: "BRUT", tagline: "Classic Fougère" },
-  { id: "gn-fragrance", name: "GN Fragrance", monogram: "GN", tagline: "Singapore Atelier" },
-  { id: "jass", name: "Jass", monogram: "JASS", tagline: "Signature Extracts" },
-  { id: "lattafa", name: "Lattafa", monogram: "LATTAFA", tagline: "Dubai Collection" },
-  { id: "rasasi", name: "Rasasi", monogram: "RASASI", tagline: "Artisanal Blends" },
+  { id: "ahsan", name: "Ahsan", monogram: "AHSAN", tagline: "Attar & Oils", logo: "/brands/ahsan.png" },
+  { id: "ajmal", name: "Ajmal", monogram: "AJMAL", tagline: "Heritage Oud", logo: "/brands/ajmal.jpg" },
+  { id: "al-rehab", name: "Al-Rehab", monogram: "AL-REHAB", tagline: "Crown Perfumes", logo: "/brands/al-rehab.png" },
+  { id: "armaf", name: "Armaf", monogram: "ARMAF", tagline: "Luxury Creations", logo: "/brands/armaf.png" },
+  { id: "brut", name: "Brut", monogram: "BRUT", tagline: "Classic Fougère", logo: "/brands/brut.png" },
+  { id: "gn-fragrance", name: "GN Fragrance", monogram: "GN", tagline: "Singapore Atelier", logo: "/brands/gn-fragrance.jpg" },
+  { id: "jass", name: "Jass", monogram: "JASS", tagline: "Signature Extracts", logo: "/brands/jass.png" },
+  { id: "lattafa", name: "Lattafa", monogram: "LATTAFA", tagline: "Dubai Collection", logo: "/brands/lattafa.png" },
+  { id: "rasasi", name: "Rasasi", monogram: "RASASI", tagline: "Artisanal Blends", logo: "/brands/rasasi.png" },
 ];
 
 const CATEGORY_META = {
@@ -577,6 +577,7 @@ function ShopCatalogBody({
 function BrandPerfumesBody() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("");
+  const [failedLogos, setFailedLogos] = useState({});
 
   const filteredBrands = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -692,8 +693,26 @@ function BrandPerfumesBody() {
                     aria-label={`Explore ${brand.name} perfumes`}
                   >
                     <div className="brand-emblem-crest">
-                      <span className="brand-emblem-wordmark">{brand.monogram}</span>
-                      <span className="brand-emblem-sub">{brand.tagline}</span>
+                      {!failedLogos[brand.id] && brand.logo ? (
+                        <img
+                          src={brand.logo}
+                          alt={`${brand.name} perfumes logo`}
+                          loading="lazy"
+                          decoding="async"
+                          className="brand-emblem-img"
+                          onError={() =>
+                            setFailedLogos((prev) => ({
+                              ...prev,
+                              [brand.id]: true,
+                            }))
+                          }
+                        />
+                      ) : (
+                        <>
+                          <span className="brand-emblem-wordmark">{brand.monogram}</span>
+                          <span className="brand-emblem-sub">{brand.tagline}</span>
+                        </>
+                      )}
                     </div>
                     <span className="brand-emblem-name">{brand.name}</span>
                   </Link>

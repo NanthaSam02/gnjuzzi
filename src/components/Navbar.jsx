@@ -66,10 +66,21 @@ export default function Navbar({
         <Link
           to="/"
           className="gn-brand"
+          aria-label={`${brandName} ${brandSub} Home`}
           onClick={() => setOpenDropdown(null)}
         >
-          <span className="gn-brand-main">{brandName}</span>
-          <span className="gn-brand-sub">{brandSub}</span>
+          <img
+            src="/logo.png"
+            alt="GN Juzzi Perfumeries"
+            width={114}
+            height={40}
+            decoding="async"
+            loading="eager"
+            className="gn-brand-logo"
+          />
+          <span className="sr-only">
+            {brandName} {brandSub}
+          </span>
         </Link>
 
         {/* Nav Links + Right Action Icons */}

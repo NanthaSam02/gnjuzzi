@@ -1,11 +1,12 @@
-# GN Juzzi Perfumeries Pte Ltd
+# GN Juzzi Perfumeries (PLOT CREATIVE PTE LTD)
 
-> GN Juzzi Perfumeries Pte Ltd — Singapore-based artisanal perfumery and bespoke fragrance house offering Eau de Parfum (EDP), Eau de Toilette (EDT), alcohol-free concentrated attars, bakhoor diffusers, room sprays, gift sets, and custom fragrance workshops.
+> GN Juzzi Perfumeries, operated by **PLOT CREATIVE PTE LTD** — Singapore-based artisanal perfumery and bespoke fragrance house offering Eau de Parfum (EDP), Eau de Toilette (EDT), alcohol-free concentrated attars, bakhoor diffusers, room sprays, gift sets, and custom fragrance workshops.
 
 - **Canonical URL**: https://gnjuzzi.vercel.app
-- **Author / Publisher**: Plot Creations
+- **Operating & Legal Entity**: PLOT CREATIVE PTE LTD (Singapore)
+- **Author / Publisher**: PLOT CREATIVE PTE LTD
 - **Currency**: SGD (Singapore Dollars)
-- **Flagship Studio**: GN Juzzi Perfumeries Pte Ltd, 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638
+- **Flagship Studio**: PLOT CREATIVE PTE LTD (GN Juzzi Perfumeries), 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638
 - **Phone / WhatsApp Concierge**: +65 8214 6439 (https://wa.me/6582146439)
 - **Email**: hello@gnjuzzi.com.sg | gnjuzzi@gmail.com (Wholesale & General Enquiries)
 

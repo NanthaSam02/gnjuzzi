@@ -14,9 +14,22 @@ export default function Footer({ brand }) {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <h3 className="footer-logo">{brand.name}</h3>
-            <span className="footer-sub">{brand.subName}</span>
-            <p className="footer-legal">GN Juzzi Perfumeries Pte Ltd</p>
+            <Link
+              to="/"
+              className="footer-logo-link"
+              aria-label="PLOT CREATIVE PTE LTD — GN Juzzi Perfumeries Home"
+            >
+              <img
+                src="/logo.png"
+                alt="PLOT CREATIVE PTE LTD"
+                width={114}
+                height={40}
+                decoding="async"
+                loading="lazy"
+                className="footer-logo-img"
+              />
+            </Link>
+            <p className="footer-legal">GN Juzzi Perfumeries • PLOT CREATIVE PTE LTD</p>
             <a
               href={GOOGLE_MAPS_URL}
               target="_blank"
@@ -101,7 +114,7 @@ export default function Footer({ brand }) {
 
         <div className="footer-bottom">
           <span>
-            © {CURRENT_YEAR} GN Juzzi Perfumeries Pte Ltd. All rights reserved.
+            © {CURRENT_YEAR} PLOT CREATIVE PTE LTD. All rights reserved.
           </span>
         </div>
       </div>

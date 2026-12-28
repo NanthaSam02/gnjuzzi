@@ -94,9 +94,10 @@ export default function About() {
                 Our Legacy Of Excellence: A Journey Of Perfume And Beauty
               </h2>
               <p>
-                With an unwavering commitment to quality, we focus on building
-                lasting partnerships with skilled perfumers, creators, and
-                discerning clients who value character in every drop.
+                Operated in Singapore by <strong>PLOT CREATIVE PTE LTD</strong>, we
+                focus with unwavering commitment to quality on building lasting
+                partnerships with skilled perfumers, creators, and discerning
+                clients who value character in every drop.
               </p>
               <p>
                 Our curated collection reflects luxury, sophistication, and

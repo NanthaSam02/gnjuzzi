@@ -71,11 +71,11 @@ function buildSchemaEntries({
     data: {
       "@context": "https://schema.org",
       "@type": ["Organization", "LocalBusiness"],
-      name: "GN Juzzi Perfumeries Pte Ltd",
+      name: "PLOT CREATIVE PTE LTD",
+      legalName: "PLOT CREATIVE PTE LTD",
       alternateName: "GN Juzzi Perfumeries",
-      legalName: "GN Juzzi Perfumeries Pte Ltd",
       url: SEO_DEFAULTS.siteUrl,
-      logo: `${SEO_DEFAULTS.siteUrl}/favicon.svg`,
+      logo: `${SEO_DEFAULTS.siteUrl}/logo.png`,
       image: SEO_DEFAULTS.defaultOgImage,
       telephone: "+65 8214 6439",
       email: "hello@gnjuzzi.com.sg",
@@ -188,6 +188,10 @@ function buildSchemaEntries({
           "@type": "Brand",
           name: productSchema.brand || "GN Juzzi Perfumeries",
         },
+        manufacturer: {
+          "@type": "Organization",
+          name: "PLOT CREATIVE PTE LTD",
+        },
         offers: {
           "@type": "Offer",
           url: resolved.canonical,
@@ -198,7 +202,7 @@ function buildSchemaEntries({
             : "https://schema.org/OutOfStock",
           seller: {
             "@type": "Organization",
-            name: "GN Juzzi Perfumeries Pte Ltd",
+            name: "PLOT CREATIVE PTE LTD",
           },
         },
       },

@@ -45,7 +45,7 @@ export default function FullMenuDrawer({ isOpen, onClose, catalog }) {
   const brandSub = catalog?.brand?.subName || "PERFUMERIES";
   const copyrightText =
     catalog?.brand?.copyright ||
-    "© 2026 GN JUZZI PERFUMERIES PTE LTD. ALL RIGHTS RESERVED.";
+    "© 2026 PLOT CREATIVE PTE LTD. ALL RIGHTS RESERVED.";
 
   const handleNavigate = (to) => {
     onClose();
@@ -67,9 +67,26 @@ export default function FullMenuDrawer({ isOpen, onClose, catalog }) {
         >
           {/* Top Bar */}
           <div className="container full-menu-top">
-            <Link to="/" className="full-menu-brand" onClick={onClose}>
-              <span className="full-menu-brand-main">{brandName}</span>
-              <span className="full-menu-brand-sub">{brandSub}</span>
+            <Link
+              to="/"
+              className="full-menu-brand"
+              aria-label={`${brandName} ${brandSub} Home`}
+              onClick={onClose}
+            >
+              <span className="full-menu-logo-wrap">
+                <img
+                  src="/logo.png"
+                  alt="GN Juzzi Perfumeries"
+                  width={114}
+                  height={40}
+                  decoding="async"
+                  loading="eager"
+                  className="full-menu-logo-img"
+                />
+              </span>
+              <span className="sr-only">
+                {brandName} {brandSub}
+              </span>
             </Link>
 
             <button

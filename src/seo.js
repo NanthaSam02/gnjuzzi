@@ -1,8 +1,8 @@
 export const SEO_DEFAULTS = {
   siteUrl: "https://gnjuzzi.vercel.app",
   siteName: "GN Juzzi Perfumeries",
-  author: "Plot Creations",
-  publisher: "Plot Creations",
+  author: "PLOT CREATIVE PTE LTD",
+  publisher: "PLOT CREATIVE PTE LTD",
   robots: "index, follow",
   lang: "en",
   defaultOgImage: "https://gnjuzzi.vercel.app/banners/banner-1.jpg",
@@ -39,7 +39,7 @@ const CONTACT_TOPIC_LABELS = {
 
 /**
  * Route-based SEO metadata & primary H1 registry for GN Juzzi Perfumeries.
- * Every public route inherits common author/publisher ("Plot Creations"), lang ("en"),
+ * Every public route inherits common author/publisher ("PLOT CREATIVE PTE LTD"), lang ("en"),
  * default robots ("index, follow"), and clean auto-derived canonical URLs.
  */
 export const SEO_CONFIG = {

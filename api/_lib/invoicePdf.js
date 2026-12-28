@@ -38,7 +38,7 @@ export function generateInvoicePdfBuffer({
         .fillColor("#fbf9f5")
         .font("Helvetica")
         .fontSize(9.5)
-        .text("GN Juzzi Perfumeries Pte Ltd", 48, 62)
+        .text("Operated by PLOT CREATIVE PTE LTD", 48, 62)
         .text("1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638", 48, 76)
         .text("Tel: +65 8214 6439  |  Email: gnjuzzi@gmail.com", 48, 90);
 
@@ -176,7 +176,7 @@ export function generateInvoicePdfBuffer({
         .font("Helvetica")
         .fontSize(8.5)
         .text(
-          "Thank you for choosing GN Juzzi Perfumeries. For order enquiries or bespoke blends, contact us on WhatsApp at +65 8214 6439.",
+          "Thank you for choosing GN Juzzi Perfumeries (operated by PLOT CREATIVE PTE LTD). For order enquiries or bespoke blends, contact us on WhatsApp at +65 8214 6439.",
           48,
           752,
           { width: 499, align: "center" }

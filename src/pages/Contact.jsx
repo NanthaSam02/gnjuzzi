@@ -273,7 +273,7 @@ export default function Contact({ catalog, onRecordEnquiry }) {
                 <div className="contact-detail-item map-address-item">
                   <MapPin size={18} className="detail-icon" />
                   <div>
-                    <strong>{brand.name} {brand.subName} Pte Ltd</strong>
+                    <strong>{brand.name} {brand.subName} • PLOT CREATIVE PTE LTD</strong>
                     <p>{brand.address}</p>
                   </div>
                 </div>

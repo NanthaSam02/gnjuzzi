@@ -88,7 +88,7 @@ export async function sendOrderInvoiceEmails({
           "Your official PDF invoice is attached to this email.",
           "",
           "Warm regards,",
-          "GN Juzzi Perfumeries Atelier",
+          "GN Juzzi Perfumeries (PLOT CREATIVE PTE LTD)",
           "1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638 | +65 8214 6439",
         ].join("\n"),
         html: `
@@ -105,7 +105,7 @@ export async function sendOrderInvoiceEmails({
               <ul>${itemsHtml}</ul>
               <p><strong>Total Paid: ${formattedTotal}</strong></p>
               <p>Your PDF invoice is attached to this email.</p>
-              <p style="font-size:12px; color:#575852; margin-top:24px;">GN Juzzi Perfumeries Pte Ltd • 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638 • +65 8214 6439</p>
+              <p style="font-size:12px; color:#575852; margin-top:24px;">PLOT CREATIVE PTE LTD (GN Juzzi Perfumeries) • 1 Syed Alwi Rd, #05-01 Song Lin Building, Singapore 207638 • +65 8214 6439</p>
             </div>
           </div>
         `,

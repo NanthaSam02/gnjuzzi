@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 import { findProductBySlug, getProductSlug } from "../utils/productSlug";
 import {
+  getRelatedProducts,
+  getRelatedSectionMeta,
+} from "../utils/relatedProducts";
+import {
   getProductImages,
   resolveProductImage,
   handleProductImageError,
@@ -196,17 +200,8 @@ function ProductDetailContent({
     (p) => p.baseName && p.baseName === product.baseName && p.variation
   );
 
-  const seenRelatedBase = new Set([product.baseName || product.name]);
-  const relatedProducts = (catalog?.products || [])
-    .filter((p) => {
-      if (p.id === product.id) return false;
-      if ((p.category || "").toLowerCase() !== categorySlug) return false;
-      const key = p.baseName || p.name;
-      if (seenRelatedBase.has(key)) return false;
-      seenRelatedBase.add(key);
-      return true;
-    })
-    .slice(0, 6);
+  const relatedProducts = getRelatedProducts(product, catalog?.products || [], 6);
+  const relatedMeta = getRelatedSectionMeta(product);
 
   const handleAddToBag = () => {
     if (outOfStock) return;
@@ -687,12 +682,12 @@ function ProductDetailContent({
           <div className="container">
             <div className="related-header">
               <div>
-                <span className="eyebrow">YOU MAY ALSO LIKE</span>
-                <h2 className="related-title">More Fragrances to Explore</h2>
+                <span className="eyebrow">{relatedMeta.eyebrow}</span>
+                <h2 className="related-title">{relatedMeta.heading}</h2>
               </div>
 
-              <Link to="/shop/perfumes" className="related-view-all">
-                <span>View All Perfumes</span>
+              <Link to={relatedMeta.ctaTo} className="related-view-all">
+                <span>{relatedMeta.ctaLabel}</span>
                 <ArrowRight size={16} />
               </Link>
             </div>
