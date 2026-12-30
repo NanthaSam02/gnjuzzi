@@ -100,6 +100,57 @@ export default function Footer({ brand }) {
               </a>
             </div>
 
+            <div className="footer-marketplace-row" aria-label="Official Online Stores">
+              <a
+                href="https://www.lazada.sg/shop/gnjuzzi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-circle"
+                aria-label="Lazada"
+                title="Shop GN Juzzi on Lazada"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20.5s-7-4.35-8.5-9.2C2.4 7.7 4.9 4.5 8.1 4.5c1.7 0 3.1.9 3.9 2.1.8-1.2 2.2-2.1 3.9-2.1 3.2 0 5.7 3.2 4.6 6.8-1.5 4.85-8.5 9.2-8.5 9.2z" />
+                  <path d="M10.2 9.5v4.3h3.6" />
+                </svg>
+              </a>
+
+              <a
+                href="https://shopee.sg/gn.juzzi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-circle"
+                aria-label="Shopee"
+                title="Shop GN Juzzi on Shopee"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 7h12l1 13H5L6 7z" />
+                  <path d="M9 7a3 3 0 0 1 6 0" />
+                  <path d="M13.8 11.2c-.4-.4-1.1-.6-1.8-.6-1 0-1.7.5-1.7 1.2 0 .8.8 1.1 1.8 1.3 1.1.2 1.8.6 1.8 1.4 0 .8-.8 1.3-1.9 1.3-.8 0-1.5-.3-2-.8" />
+                </svg>
+              </a>
+            </div>
+
             <a
               href={GOOGLE_MAPS_URL}
               target="_blank"

@@ -131,6 +131,44 @@
   color: #0f2419;
 }
 
+.footer-marketplace-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.1rem;
+}
+
+.footer-social-circle {
+  width: 40px !important;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(184, 140, 70, 0.6);
+  background: rgba(184, 140, 70, 0.08);
+  color: #e2be76 !important;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.footer-social-circle svg {
+  color: #e2be76;
+  transition: color 0.2s ease;
+}
+
+.footer-social-circle:hover {
+  border-color: #b88c46;
+  background: #b88c46;
+  color: #0f2419 !important;
+  transform: translateY(-1px);
+}
+
+.footer-social-circle:hover svg {
+  color: #0f2419;
+}
+
 .footer-studio-link {
   margin-top: 0.35rem;
   display: inline-flex;
