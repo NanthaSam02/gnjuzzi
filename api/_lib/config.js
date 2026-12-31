@@ -3,6 +3,13 @@ const HITPAY_URLS = {
   sandbox: "https://api.sandbox.hit-pay.com/v1",
 };
 
+function cleanEnvValue(value) {
+  return String(value ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .trim();
+}
+
 /**
  * Required and optional server-only environment variables.
  * Never import this file into src/ frontend bundles.
@@ -21,9 +28,19 @@ export const ENV_SCHEMA = {
   ],
   optional: [
     {
+      key: "HITPAY_BASE_URL",
+      defaultValue: "Derived from HITPAY_ENV (production or sandbox)",
+      note: "Optional explicit HitPay v1 base URL (e.g. https://api.hit-pay.com/v1 or https://api.sandbox.hit-pay.com/v1).",
+    },
+    {
       key: "HITPAY_WEBHOOK_SALT",
       defaultValue: "Falls back to HITPAY_SALT",
       note: "Set if your HitPay Dashboard > Webhooks endpoint defines a dedicated Event Webhook salt separate from API-Key salt.",
+    },
+    {
+      key: "HITPAY_DEBUG",
+      defaultValue: "false",
+      note: "Set to 'true' temporarily to include non-secret upstream HitPay status and response diagnostics in error JSON.",
     },
     {
       key: "SMTP_FROM",
@@ -48,28 +65,76 @@ export const ENV_SCHEMA = {
   ],
 };
 
+function normalizeHitPayBaseUrl(rawUrl) {
+  const cleaned = cleanEnvValue(rawUrl).replace(/\/+$/, "");
+  if (!cleaned) return "";
+  const withProto = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+  try {
+    const parsed = new URL(withProto);
+    let pathname = parsed.pathname.replace(/\/+$/, "");
+    pathname = pathname.replace(/\/payment-requests$/i, "");
+    if (!pathname || pathname === "/") {
+      pathname = "/v1";
+    }
+    return `${parsed.origin}${pathname}`;
+  } catch {
+    return "";
+  }
+}
+
 export function getHitPayEnv() {
-  return String(process.env.HITPAY_ENV || "sandbox").trim().toLowerCase() === "production"
-    ? "production"
-    : "sandbox";
+  const explicitEnv = cleanEnvValue(process.env.HITPAY_ENV).toLowerCase();
+  if (explicitEnv === "production") return "production";
+  if (explicitEnv === "sandbox") return "sandbox";
+
+  const explicitUrl = cleanEnvValue(process.env.HITPAY_BASE_URL).toLowerCase();
+  if (explicitUrl.includes("api.hit-pay.com")) return "production";
+  return "sandbox";
 }
 
 export function getHitPayBaseUrl() {
+  const explicit = normalizeHitPayBaseUrl(process.env.HITPAY_BASE_URL);
+  if (explicit) return explicit;
   return HITPAY_URLS[getHitPayEnv()];
 }
 
+function ensureHttpOrigin(rawOrigin) {
+  const trimmed = cleanEnvValue(rawOrigin).replace(/\/+$/, "");
+  if (!trimmed) return "";
+  const withProto = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed)
+      ? `http://${trimmed}`
+      : `https://${trimmed}`;
+  try {
+    const parsed = new URL(withProto);
+    return parsed.origin;
+  } catch {
+    return "";
+  }
+}
+
 export function getAppBaseUrl(req) {
-  const configured = String(process.env.APP_BASE_URL || "").trim().replace(/\/+$/, "");
+  const configured = ensureHttpOrigin(process.env.APP_BASE_URL);
   if (configured) return configured;
-  const host = req?.headers?.["x-forwarded-host"] || req?.headers?.host;
-  const proto = req?.headers?.["x-forwarded-proto"] || "https";
-  if (host) return `${proto}://${host}`;
+
+  const vercelUrl = ensureHttpOrigin(process.env.VERCEL_URL);
+  if (vercelUrl) return vercelUrl;
+
+  const host = cleanEnvValue(req?.headers?.["x-forwarded-host"] || req?.headers?.host);
+  const proto = cleanEnvValue(req?.headers?.["x-forwarded-proto"]) || "https";
+  if (host) {
+    const derived = ensureHttpOrigin(`${proto}://${host}`);
+    if (derived) return derived;
+  }
+
   return "http://localhost:5173";
 }
 
 export function getServerConfig(req) {
-  const smtpPort = Number(process.env.SMTP_PORT || 587);
-  const smtpSecureEnv = String(process.env.SMTP_SECURE || "").trim().toLowerCase();
+  const parsedPort = Number(cleanEnvValue(process.env.SMTP_PORT || "587"));
+  const smtpPort = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 587;
+  const smtpSecureEnv = cleanEnvValue(process.env.SMTP_SECURE).toLowerCase();
   const smtpSecure =
     smtpSecureEnv === "true"
       ? true
@@ -77,12 +142,14 @@ export function getServerConfig(req) {
         ? false
         : smtpPort === 465;
 
-  const smtpUser = String(process.env.SMTP_USER || "").trim();
+  const smtpUser = cleanEnvValue(process.env.SMTP_USER);
   const smtpFrom =
-    String(process.env.SMTP_FROM || "").trim() ||
-    (smtpUser ? `GN Juzzi Perfumeries <${smtpUser}>` : "GN Juzzi Perfumeries <no-reply@gnjuzzi.com.sg>");
+    cleanEnvValue(process.env.SMTP_FROM) ||
+    (smtpUser
+      ? `GN Juzzi Perfumeries <${smtpUser}>`
+      : "GN Juzzi Perfumeries <no-reply@gnjuzzi.com.sg>");
 
-  const methodsRaw = String(process.env.HITPAY_PAYMENT_METHODS || "").trim();
+  const methodsRaw = cleanEnvValue(process.env.HITPAY_PAYMENT_METHODS);
   const paymentMethods = methodsRaw
     ? methodsRaw
         .split(",")
@@ -90,25 +157,30 @@ export function getServerConfig(req) {
         .filter(Boolean)
     : undefined;
 
+  const currencyRaw = cleanEnvValue(process.env.STORE_CURRENCY || "SGD").toUpperCase();
+  const explicitBaseUrl = normalizeHitPayBaseUrl(process.env.HITPAY_BASE_URL);
+
   return {
-    hitpayApiKey: String(process.env.HITPAY_API_KEY || "").trim(),
-    hitpaySalt: String(process.env.HITPAY_SALT || "").trim(),
-    hitpayWebhookSalt: String(process.env.HITPAY_WEBHOOK_SALT || "").trim(),
+    hitpayApiKey: cleanEnvValue(process.env.HITPAY_API_KEY),
+    hitpaySalt: cleanEnvValue(process.env.HITPAY_SALT),
+    hitpayWebhookSalt: cleanEnvValue(process.env.HITPAY_WEBHOOK_SALT),
     hitpayEnv: getHitPayEnv(),
-    hitpayBaseUrl: getHitPayBaseUrl(),
+    hitpayBaseUrl: explicitBaseUrl || getHitPayBaseUrl(),
+    hasExplicitBaseUrl: Boolean(explicitBaseUrl),
+    hitpayDebug: cleanEnvValue(process.env.HITPAY_DEBUG).toLowerCase() === "true",
     appBaseUrl: getAppBaseUrl(req),
-    ownerEmail: String(process.env.OWNER_EMAIL || "").trim(),
-    smtpHost: String(process.env.SMTP_HOST || "").trim(),
+    ownerEmail: cleanEnvValue(process.env.OWNER_EMAIL),
+    smtpHost: cleanEnvValue(process.env.SMTP_HOST),
     smtpPort,
     smtpSecure,
     smtpUser,
-    smtpPass: String(process.env.SMTP_PASS || "").trim(),
+    smtpPass: cleanEnvValue(process.env.SMTP_PASS),
     smtpFrom,
-    storeCurrency: String(process.env.STORE_CURRENCY || "SGD").trim().toUpperCase(),
+    storeCurrency: /^[A-Z]{3}$/.test(currencyRaw) ? currencyRaw : "SGD",
     paymentMethods,
   };
 }
 
 export function getMissingEnvKeys(keys) {
-  return keys.filter((k) => !String(process.env[k] || "").trim());
+  return keys.filter((k) => !cleanEnvValue(process.env[k]));
 }

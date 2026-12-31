@@ -82,8 +82,20 @@ export function getServerCatalogIndex() {
     }
   }
 
-  cachedIndex = byKey;
-  return cachedIndex;
+  if (byKey.size > 0) {
+    cachedIndex = byKey;
+  } else {
+    console.error(
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        level: "error",
+        service: "catalog",
+        event: "CATALOG_INDEX_EMPTY",
+        cwd: process.cwd(),
+      })
+    );
+  }
+  return byKey;
 }
 
 /**
@@ -99,6 +111,13 @@ export function verifyAndPriceCartItems(clientItems) {
   }
 
   const index = getServerCatalogIndex();
+  if (index.size === 0) {
+    return {
+      ok: false,
+      statusCode: 500,
+      error: "Product catalog is temporarily unavailable on the server.",
+    };
+  }
   const verifiedItems = [];
   let subtotal = 0;
 
