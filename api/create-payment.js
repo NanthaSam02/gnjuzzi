@@ -1,6 +1,10 @@
 import crypto from "node:crypto";
 import { verifyAndPriceCartItems } from "./_lib/catalog.js";
-import { getMissingEnvKeys, getServerConfig } from "./_lib/config.js";
+import {
+  buildUrlWithoutDoubleSlash,
+  getMissingEnvKeys,
+  getServerConfig,
+} from "./_lib/config.js";
 import {
   createHitPayPaymentRequest,
   HitPayError,
@@ -202,10 +206,28 @@ export default async function handler(req, res) {
     }
 
     const reference = buildOrderReference();
-    const redirectUrl = `${config.appBaseUrl}/order-placed?reference=${encodeURIComponent(reference)}`;
-    const webhookUrl = `${config.appBaseUrl}/api/webhook/hitpay`;
+    const redirectUrl = buildUrlWithoutDoubleSlash(
+      config.appBaseUrl,
+      `order-placed?reference=${encodeURIComponent(reference)}`
+    );
+    const webhookUrl = buildUrlWithoutDoubleSlash(
+      config.appBaseUrl,
+      "api/webhook/hitpay"
+    );
     const itemCount = priced.items.reduce((sum, item) => sum + item.qty, 0);
     const purpose = `GN Juzzi Perfumeries Order (${itemCount} item${itemCount === 1 ? "" : "s"})`;
+
+    if (
+      config.hasExplicitBaseUrl &&
+      ((config.hitpayEnv === "production" && config.hitpayBaseUrl.includes("sandbox")) ||
+        (config.hitpayEnv === "sandbox" && !config.hitpayBaseUrl.includes("sandbox")))
+    ) {
+      console.warn(
+        "[create-payment] Environment mismatch detected between HITPAY_ENV and HITPAY_BASE_URL:",
+        config.hitpayEnv,
+        config.hitpayBaseUrl
+      );
+    }
 
     contextMeta = {
       hitpayEnv: config.hitpayEnv,
@@ -268,30 +290,39 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     if (err instanceof HitPayError) {
-      console.error("[create-payment] HitPay error:", {
-        requestId,
-        code: err.code,
-        hitpayStatus: err.upstreamStatus,
-        responseText: err.responseText || "",
-        errorMessage: err.message,
-      });
+      const upstreamStatus = err.upstreamStatus ?? null;
+      const upstreamMessage =
+        err.details?.upstreamMessage || err.responseText || err.message;
+
+      console.error(
+        "[create-payment] HitPay upstream failure:",
+        `code=${err.code}`,
+        `upstreamStatus=${upstreamStatus}`,
+        `upstreamMessage=${upstreamMessage}`,
+        `endpoint=${err.details?.endpoint || config.hitpayBaseUrl}`,
+        `responseText=${err.responseText || ""}`
+      );
       logEvent(err.statusCode >= 500 ? "error" : "warn", err.code, requestId, {
         statusCode: err.statusCode,
-        hitpayStatus: err.upstreamStatus,
+        upstreamStatus,
+        upstreamMessage,
         responseText: err.responseText || "",
         errorMessage: err.message,
         details: err.details,
       });
+
       return sendJson(res, err.statusCode, {
         error: err.message,
         code: err.code,
         requestId,
         ...(config.hitpayDebug
           ? {
+              upstreamStatus,
+              upstreamMessage,
               debug: {
-                hitpayStatus: err.upstreamStatus,
+                upstreamStatus,
+                upstreamMessage,
                 responseText: err.responseText || "",
-                errorMessage: err.message,
                 ...(contextMeta || {}),
               },
             }
@@ -299,20 +330,25 @@ export default async function handler(req, res) {
       });
     }
 
-    console.error("[create-payment] Unhandled error:", {
-      requestId,
-      errorMessage: err?.message || "Unexpected server error",
-    });
+    console.error(
+      "[create-payment] Unhandled exception:",
+      err?.name || "Error",
+      err?.message || "Unexpected server error",
+      err?.stack || ""
+    );
     logEvent("error", "UNHANDLED_CREATE_PAYMENT_ERROR", requestId, {
       name: err?.name || "Error",
       message: err?.message || "Unexpected server error",
     });
+
     return sendJson(res, 500, {
       error: "Unexpected server error while starting checkout. Please try again.",
       code: "INTERNAL_SERVER_ERROR",
       requestId,
       ...(config.hitpayDebug
         ? {
+            upstreamStatus: null,
+            upstreamMessage: err?.message || "Unexpected server error",
             debug: {
               errorMessage: err?.message || "Unexpected server error",
               ...(contextMeta || {}),

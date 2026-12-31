@@ -206,7 +206,8 @@ export async function createHitPayPaymentRequest({
     }
   }
 
-  const endpoint = `${baseUrl}/payment-requests`;
+  const cleanBaseUrl = String(baseUrl || "").trim().replace(/\/+$/, "").replace(/\/payment-requests$/i, "");
+  const endpoint = `${cleanBaseUrl}/payment-requests`;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), HITPAY_CREATE_TIMEOUT_MS);
 
@@ -215,6 +216,7 @@ export async function createHitPayPaymentRequest({
     response = await fetch(endpoint, {
       method: "POST",
       headers: {
+        Accept: "application/json",
         "Content-Type": "application/x-www-form-urlencoded",
         "X-BUSINESS-API-KEY": apiKey,
         "X-Requested-With": "XMLHttpRequest",

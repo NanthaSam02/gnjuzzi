@@ -72,11 +72,11 @@ function normalizeHitPayBaseUrl(rawUrl) {
   try {
     const parsed = new URL(withProto);
     let pathname = parsed.pathname.replace(/\/+$/, "");
-    pathname = pathname.replace(/\/payment-requests$/i, "");
-    if (!pathname || pathname === "/") {
+    pathname = pathname.replace(/\/payment-requests$/i, "").replace(/\/+$/, "");
+    if (!pathname) {
       pathname = "/v1";
     }
-    return `${parsed.origin}${pathname}`;
+    return `${parsed.origin}${pathname}`.replace(/\/+$/, "");
   } catch {
     return "";
   }
@@ -179,6 +179,12 @@ export function getServerConfig(req) {
     storeCurrency: /^[A-Z]{3}$/.test(currencyRaw) ? currencyRaw : "SGD",
     paymentMethods,
   };
+}
+
+export function buildUrlWithoutDoubleSlash(baseOrigin, pathAndQuery) {
+  const cleanOrigin = cleanEnvValue(baseOrigin).replace(/\/+$/, "");
+  const cleanPath = String(pathAndQuery || "").replace(/^\/+/, "");
+  return `${cleanOrigin}/${cleanPath}`;
 }
 
 export function getMissingEnvKeys(keys) {
